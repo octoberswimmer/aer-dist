@@ -259,6 +259,14 @@
   cannot be loaded out of its facts. The tip printed with such an error
   suggests `--skip-errors` only for a command that accepts it, so
   `aer check` and `aer package create` no longer suggest it.
+- **`aer test --exclude-path` leaves part of the source out of a run.** It
+  is the reverse of `--path`, for source that cannot be loaded with the rest,
+  such as test classes named like standard objects. A value is a path, which
+  must exist, or a glob (`force-app/**/legacy`); a glob that matches a
+  directory leaves out everything below it. Relative values are taken from
+  the working directory, or, in `.aerrc`, from the file's directory, and
+  `.aerrc` values are kept alongside the command line's. The flag cannot be
+  combined with `--debug`.
 
 ### Fixes and performance
 
@@ -349,6 +357,8 @@
   `<pkg>/<Class>.cls`, and trigger frames end in `.trigger`. In `aer server`,
   an unmanaged package class's `ApexClass.Body` holds its source, and flow
   errors name an unmanaged package by its name and tag or its file.
+  `--filter-path` naming the `.pkg` file, or a directory that holds it,
+  selects the package's tests.
 - **Unmanaged packages use the workspace image.** `aer test` and
   `aer server` parsed and type checked the whole program on every run when
   an unmanaged `.pkg` file was loaded; they now restore the cached workspace
