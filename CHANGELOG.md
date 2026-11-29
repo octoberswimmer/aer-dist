@@ -267,6 +267,18 @@
   the working directory, or, in `.aerrc`, from the file's directory, and
   `.aerrc` values are kept alongside the command line's. The flag cannot be
   combined with `--debug`.
+- **aer renders PDFs itself, without `ufo`.** A page with `renderAs="pdf"`,
+  `getContentAsPDF()` and `Blob.toPdf` no longer need the separate `ufo`
+  program, and `AER_UFO_PATH` is no longer read. The output follows
+  Salesforce's renderer: the default page is 8.5in × 11in, lines break only
+  at spaces, `opacity`, `transform`, `border-radius`, `box-sizing`,
+  multi-column layout and declarations using `rgba()` or `linear-gradient()`
+  have no effect, the PDF carries no title, author, subject or keywords, and
+  an image given as a `data:` URL is not loaded. A page Salesforce cannot
+  convert, such as one with an `:after` pseudo-element whose `display` is
+  `table` or with text whose color is `transparent`, fails with Salesforce's
+  message, "PDF generation failed. Check the page markup is valid." The same
+  page produces the same PDF bytes on every run.
 
 ### Fixes and performance
 
