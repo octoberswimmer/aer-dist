@@ -442,6 +442,42 @@
   is certified. A package file built before this release is treated as
   certified.
 
+## v1.6.27 — 2026-11-29
+
+- **An exception thrown by a static initializer can be caught after `new`.**
+  When a constructor call was the first use of a class and the class's static
+  initializer threw, the caller's `catch` block did not run and the test
+  failed with "failed to initialize static fields for <Class>". As in
+  sfapex, the exception now reaches the caller with its own type and
+  message, as it already did when a static method call was the first use.
+- **`JSON.deserialize` raises `System.TypeException` for an abstract class or
+  interface.** `JSON.deserialize`, `JSON.deserializeStrict` and
+  `JSONParser.readValueAs` created an instance of an abstract class or an
+  interface when a JSON object was deserialized into one, as the target
+  type, a member, a list element or a map value. They now raise
+  `System.TypeException` with "Cannot deserialize JSON as abstract type:
+  <Type>", as sfapex does. A null or absent member still deserializes.
+- **A subscriber field on a packaged platform event keeps the event's publish
+  behavior.** When subscriber source added a field to a packaged platform
+  event (`objects/ns__Event__e/fields/`), the event lost the package's
+  `PublishImmediately` behavior, and `EventBus.publish` counted as a DML
+  statement instead of a publish immediate DML. An `object-meta.xml` in a
+  second source directory also did not set an object's publish behavior.
+  Both now keep the publish behavior that is declared.
+- **Flow output variables can be read as properties of a typed interview.**
+  Code such as `interview.greeting` on a `Flow.Interview.<Flow>` compiled but
+  failed at runtime with "undefined field: Flow.Interview.greeting". It now
+  returns the variable's value, typed from the flow's definition, for String,
+  Boolean, Number, Date, record, record collection and Apex-defined
+  variables. Reading an input-only variable, a variable that is neither input
+  nor output, or an undeclared name is the compile error "Variable does not
+  exist: <name>", as in sfapex.
+- **`Datetime.now()` no longer moves backward during a test.** Small
+  differences between clock readings could make `Datetime.now()` return an
+  earlier time than a previous call, so code that waited for a new
+  millisecond could reuse a timestamp and fail intermittently with a
+  duplicate value on a unique field.
+
 ## v1.6.26 — 2026-11-27
 
 - **Test runs on macOS no longer slow down when other programs hold memory.**
