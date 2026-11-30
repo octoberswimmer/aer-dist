@@ -454,6 +454,19 @@
   is certified. A package file built before this release is treated as
   certified.
 
+## v1.6.28 — 2026-11-30
+
+- **A subclass of an inner class can use the static members of the
+  superclass's enclosing class by their bare names.** In a class such as
+  `AccountBuilder extends BaseKit.Builder`, a call to a static method of
+  `BaseKit` like `label('account')` failed with "Method does not exist or
+  incorrect signature", a static field of `BaseKit` like `PREFIX` failed with
+  "Variable does not exist", and every test class that depended on the
+  subclass was skipped. As in sfapex, these names now resolve to the static
+  methods and fields of each superclass's enclosing classes and of their
+  ancestors. When the subclass's own enclosing class declares a member of the
+  same name, that member is used.
+
 ## v1.6.27 — 2026-11-29
 
 - **An exception thrown by a static initializer can be caught after `new`.**
