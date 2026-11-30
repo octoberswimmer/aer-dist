@@ -475,6 +475,100 @@
   is certified. A package file built before this release is treated as
   certified.
 
+## v1.6.29 — 2026-11-30
+
+- **An update of a person account's contact saves the person account.**
+  Updating the Contact of a person account ran the Contact triggers and left
+  the Account's person fields unchanged. As in sfapex, the update statement,
+  `Database.update`, upsert, a flow's Update Records element and a REST PATCH
+  now save the person account: the Account triggers run, the Contact
+  triggers do not, and the Account's person fields (`Person<Field>`,
+  `<Field>__pc`) take the contact's new values. `Database.update` and
+  `Database.upsert` return the Account's Id for the row. A Contact field the
+  Account has no counterpart for, such as `ReportsToId`, fails the row with
+  `INVALID_FIELD_FOR_INSERT_UPDATE`. Account now has the `PersonDoNotCall`,
+  `PersonHasOptedOutOfEmail` and `PersonHasOptedOutOfFax` fields.
+- **An Opportunity split inserted without a type is a Revenue split.** A
+  split inserted without a `SplitTypeId` had no type, so its percentage was
+  not taken from the owner's Revenue split. It is now a Revenue split, as in
+  Salesforce.
+- **Opportunity split totals are checked after every row of an update is
+  saved.** An update that moved percentage between two splits failed on its
+  first row, because the 100% total of the split type was checked after each
+  row. As in Salesforce, the total is now checked once, after every row of
+  the statement is saved.
+- **`--feature AddTeamMembersWhileEditingSplits` lets a split add its user to
+  the opportunity team.** It models the Setup setting "Let users add members
+  to opportunity teams while editing splits" and turns on Opportunity
+  Splits. With it, a split for a user who is not on the opportunity team is
+  accepted, and the user is added to the team with Read access. The setting
+  is not in the Metadata API, so when a test fails because a split was
+  rejected for a user who is not on the team, aer prints a tip naming the
+  feature.
+- **The Revenue Cloud fields of Quote, Order, Contract and other objects are
+  defined.** With `--feature RevenueCloud`, standard fields such as
+  `Order.QuoteId`, `OrderItem.QuoteLineItemId`, `QuoteLineItem.NetUnitPrice`,
+  `Quote.CalculationStatus` and `Contract.IsPricingContract` were missing, so
+  Apex, flows and formulas that used them did not compile or load. 151 fields
+  are now defined on Quote, QuoteLineItem, Order, OrderItem, Asset,
+  AssetRelationship, Contract, Product2 and other objects, along with the
+  `SalesTransactionType` object. As in Salesforce, a System Administrator
+  reads most of them only once assigned the Revenue Cloud permission set that
+  grants them; `--assign-perms` assigns them to the default user. A renewal
+  term without its unit, a unit without its term, or a term that is not a
+  positive whole number is rejected on Contract with
+  `FIELD_INTEGRITY_EXCEPTION` and on Asset with `INVALID_INPUT`.
+- **Missing standard Case, Contact and Opportunity fields are defined.**
+  `Case.ProductId`, `Case.IsClosedOnCreate`, `Case.IsSelfServiceClosed`,
+  `Case.IsVisibleInSelfService`, `Contact.CanAllowPortalSelfReg`,
+  `Contact.DepartmentGroup`, `Contact.TitleType`, `Opportunity.LastSyncTime`
+  and `OpportunityLineItem.LastSyncTime` are now defined, so Apex that
+  references them compiles. `LastSyncTime` is available to code saved at API
+  68.0 or later. `IsClosedOnCreate` is set on insert to whether the case has
+  a closed status, and `IsSelfServiceClosed` reads back false while the case
+  is open. Deleting a product that a case looks up fails with
+  `DELETE_FAILED`.
+- **Field Service sets durations from work types and creates service
+  appointments.** A work order or work order line item saved with a work type
+  and no `Duration` takes the work type's `EstimatedDuration` and
+  `DurationType` before its before triggers run. When the work type has
+  `ShouldAutoCreateSvcAppt` set, a service appointment is created for the
+  record, starting at its `CreatedDate` and due seven days later; an
+  appointment that fails to save fails the record's save. A service
+  appointment inserted without a `Duration` under a work order or line item
+  takes the parent's duration, and `DurationInMinutes` is computed on work
+  types, work orders, line items and service appointments.
+- **Flows with a Decision or Wait element that has no default outcome label
+  are rejected.** Salesforce refuses to deploy such an active flow, with
+  "<name> (Decision) - Enter a label for the default outcome." or "Required
+  field is missing: defaultConnectorLabel". aer ran the flow, so a test
+  could pass for a flow that could not be deployed. `aer test` and
+  `aer exec` now treat the flow as invalid, and an `aer server` deploy of it
+  fails. An `aer server` deploy also rejects an active flow whose Start
+  element is not connected to another element.
+- **Formulas in flows saved at API 64.0 or later read Time fields as Time.**
+  aer read a Time field as Text in every flow formula, so it rejected a flow
+  that called `TEXT()` or `HOUR()` on the field. From API 64.0, as in
+  Salesforce, `TEXT()` of 9:30 is `"09:30:00.000"`, `HOUR()` returns the
+  hour, and `ISBLANK()` of a set field is false. Flows saved below 64.0 still
+  read the field as Text. `TEXT()` of `TIMEVALUE()` or `TIMENOW()` no longer ends
+  in `Z`.
+- **A blank operand of `&&`, `||` or `!` in a flow formula is false.** A
+  formula such as `true && CONTAINS({!BlankText}, "Done")` threw a
+  `NullPointerException`, and the flow ran its fault path. It now
+  evaluates to false, as `AND()`, `OR()` and `NOT()` already did and as in
+  Salesforce.
+- **A flow passes a Text value to an `Id` invocable variable as an Id.** When
+  a flow passed a Text variable or a lookup field read by Get Records to an
+  `@InvocableVariable` declared `Id` (or `List<Id>`), the action received a
+  String, and a call such as `input.recordId.getSObjectType()` failed. The
+  value is now converted to an Id; a value that is not an Id raises
+  "Invalid id" and the flow takes its fault path.
+- **`JSON.deserialize` sets the members of standard classes in every test.**
+  Deserializing an object of some standard classes, such as
+  `Messaging.InboundEmail.TextAttachment`, left its members unset in some
+  tests of a run and not in others, so `headers` could be null.
+
 ## v1.6.28 — 2026-11-30
 
 - **A subclass of an inner class can use the static members of the
