@@ -279,9 +279,30 @@
   `table` or with text whose color is `transparent`, fails with Salesforce's
   message, "PDF generation failed. Check the page markup is valid." The same
   page produces the same PDF bytes on every run.
+- **`aer test` and `aer server` run flow tests.** Flow tests
+  (`flowtests/*.flowtest-meta.xml`) of record-triggered flows that take their
+  data from an Apex class were ignored. They now run with the Apex tests of
+  the same source and are named as Salesforce names them,
+  `FlowTesting.<Flow>.<Test>`, in the output, in JSON and JUnit results, and
+  in `-f` and `--skip` patterns. Each test runs the data class's `@TestSetup`
+  methods, selects the triggering record by the test's field values, runs the
+  flow and evaluates the test's assertions. A flow test file can be given on
+  its own, and aer loads the workspace around it. `aer server` runs the flow
+  tests that `sf flow run test` and `sf logic run test` request, including with
+  `--test-category Flow`, and includes flow tests in a run of all tests. It
+  returns their results as `FlowTestResult` rows and accepts `FlowTest`
+  components in deployments and destructive changes.
 
 ### Fixes and performance
 
+- **`aer server` runs the listed methods of a test class with `@TestSetup`.**
+  When a test run listed two or more methods of a class with `@TestSetup`
+  (`sf apex run test --tests MyTest.first --tests MyTest.second`), the first
+  method passed and each later one failed with "failed to rollback to
+  @TestSetup savepoint". With source loaded into a namespace
+  (`aer server <dir>@<ns>`), each listed method of such a class failed with
+  "failed to create savepoint after @TestSetup". Each listed method now runs
+  against the records the class's `@TestSetup` methods created.
 - **`aer package create -o` creates the output directory.** Writing a package
   to a directory that did not exist failed; aer now creates the directory.
 - **Compiling and running Apex resolve names the same way.** The compile
