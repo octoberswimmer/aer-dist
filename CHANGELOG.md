@@ -20,8 +20,12 @@
   rejects a package required at two tags, a package loaded both managed and
   unmanaged, a cycle through a managed package, a managed package published
   under two names, and a tag published again after a package was built
-  against it before downloading any package file; a version conflict lists
-  the dependency path that requires each tag. Every command that loads
+  against it before downloading any package file. A version conflict lists,
+  for each tag, a shortest dependency path from `aer.yaml` to each package
+  that requires it; when every path requires the same tag but they load the
+  package differently, the message says so, and for a package built
+  unmanaged it names the `aer.yaml` entry and the packages to rebuild with
+  the dependency declared unmanaged. Every command that loads
   packages, including `aer doc`, `aer deduce` and `aer lsp`, loads the locked
   ones, downloads a missing package by its digest into `aer-packages` in the
   user cache directory (or `AER_PACKAGE_DIR`), and stops when `aer.lock` does
@@ -124,6 +128,28 @@
   objects. The Health Cloud and Actionable Lists objects that exist in orgs
   without Life Sciences Cloud load on their own when referenced, without the
   rest of the Life Sciences schema.
+- **Energy and Utilities Cloud.** The standard Energy and Utilities Cloud
+  objects are available when code or metadata references one of them, or with
+  `--feature EnergyAndUtilitiesCloud`, with the fields, describe values,
+  picklists, key prefixes, auto-number formats, delete constraints and DML
+  rules of an Energy and Utilities Cloud org at API 68.0, and each object and
+  field exists only at the API versions that define it. Objects such as
+  `Account`, `WorkOrder` and `IndividualApplication` gain the fields the cloud
+  adds to them, multi-currency orgs carry `CurrencyIsoCode` where Salesforce
+  does, and a workspace's `.standardValueSet` files apply to the cloud's
+  picklists. Time sheets total their entries' minutes and hours, and an
+  `IndividualApplication` or `WorkOrder` under an entitlement process gets an
+  `EntityMilestone` per milestone, with an `ObjectMilestoneCreatedEvent`
+  published for an application. Flows and the REST Actions API can run
+  `createCustomerAccount`, `resolveKnownCustomerAccount`,
+  `setupEnergyAgreement`, `createEnergyAgreementFromQuote`,
+  `computeCleanEnergyApplnBen`, `getFullyPricedProducts`, `getEnergyProducts`,
+  `getTariffConfigurations`, `calculateRecipientPrices` and
+  `sendMultiChannelNotification`, and Apex can invoke
+  `computeCleanEnergyApplnBen`. `aer server` serves the `eu-program`,
+  `eu-service` and `eu-sales` Connect resources, and `ConnectApi.EUProgram` and
+  the `eucloudprogram`, `eusales`, `eutariffcomparison`, `eucommon` and
+  `industriesintegrationfwk` classes Apex can name are available.
 - **Currency amounts render as sfapex renders them for every locale.** In
   a multi-currency org an amount renders as the record's ISO code and the
   amount at the currency's decimal places, grouped for the user's locale
@@ -474,6 +500,16 @@
   has not passed security review. `aer package list` prints whether a package
   is certified. A package file built before this release is treated as
   certified.
+- **Field Service time sheet entries and service resources follow the
+  platform's save rules.** A `TimeSheetEntry` takes its `DurationInMinutes`
+  from its `StartTime` and `EndTime` on insert and update, and its
+  `TimeSheetEntryNumber` is numbered within its time sheet (`TSE-0001`,
+  `TSE-0002`, then `TSE-0001` again for the next sheet). An entry whose
+  `EndTime` is before its `StartTime` is rejected with `UNKNOWN_EXCEPTION`
+  "The Start Time must be earlier than the End Time.", and a `ServiceResource`
+  whose `RelatedRecordId` another service resource already has is rejected
+  with `DUPLICATE_VALUE`. aer saved these records without the derived values
+  and checks.
 
 ## v1.6.29 — 2026-11-30
 
