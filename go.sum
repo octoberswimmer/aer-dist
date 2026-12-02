@@ -1,5 +1,5 @@
-bitbucket.org/creachadair/stringset v0.0.11 h1:6Sv4CCv14Wm+OipW4f3tWOb0SQVpBDLW0knnJqUnmZ8=
-bitbucket.org/creachadair/stringset v0.0.11/go.mod h1:wh0BHewFe+j0HrzWz7KcGbSNpFzWwnpmgPRlB57U5jU=
+bitbucket.org/creachadair/stringset v0.0.14 h1:t1ejQyf8utS4GZV/4fM+1gvYucggZkfhb+tMobDxYOE=
+bitbucket.org/creachadair/stringset v0.0.14/go.mod h1:Ej8fsr6rQvmeMDf6CCWMWGb14H9mz8kmDgPPTdiVT0w=
 cel.dev/expr v0.15.0/go.mod h1:TRSuuV7DlVCE/uwv5QbAiW/v8l5O8C4eEPHeu7gf7Sg=
 cel.dev/expr v0.16.0/go.mod h1:TRSuuV7DlVCE/uwv5QbAiW/v8l5O8C4eEPHeu7gf7Sg=
 cloud.google.com/go v0.26.0/go.mod h1:aQUYkXzVsufM+DwF1aE+0xfcU+56JwCaLick0ClmMTw=
@@ -282,6 +282,8 @@ cloud.google.com/go/vpcaccess v1.8.0/go.mod h1:7fz79sxE9DbGm9dbbIdir3tsJhwCxiNAs
 cloud.google.com/go/webrisk v1.10.0/go.mod h1:ztRr0MCLtksoeSOQCEERZXdzwJGoH+RGYQ2qodGOy2U=
 cloud.google.com/go/websecurityscanner v1.7.0/go.mod h1:d5OGdHnbky9MAZ8SGzdWIm3/c9p0r7t+5BerY5JYdZc=
 cloud.google.com/go/workflows v1.13.0/go.mod h1:StCuY3jhBj1HYMjCPqZs7J0deQLHPhF6hDtzWJaVF+Y=
+codeberg.org/TauCeti/mangle-go v0.7.1-0.20261104072220-7a6928e88d86 h1:U0BVjCmHDhqxnhj0VO+XMO/YQkadhlsoPOjU9vmz6SY=
+codeberg.org/TauCeti/mangle-go v0.7.1-0.20261104072220-7a6928e88d86/go.mod h1:+37qiNbHEuKJhMCqpB+I/4exrcqnDLG2wcaXB4aIzYc=
 dmitri.shuralyov.com/gpu/mtl v0.0.0-20190408044501-666a987793e9/go.mod h1:H6x//7gZCb22OMCxBHrMx7a5I7Hp++hsVxbQ4BYO7hU=
 gioui.org v0.0.0-20210308172011-57750fc8a0a6/go.mod h1:RSH6KIUZ0p2xy5zHDxgAM4zumjgTw83q2ge/PI+yyw8=
 git.sr.ht/~sbinet/gg v0.3.1/go.mod h1:KGYtlADtqsqANL9ueOFkWymvzUvLMQllU5Ixo+8v3pc=
@@ -289,8 +291,8 @@ github.com/BurntSushi/toml v0.3.1/go.mod h1:xHWCNGjB5oqiDr8zfno3MHue2Ht5sIBksp03
 github.com/BurntSushi/xgb v0.0.0-20160522181843-27f122750802/go.mod h1:IVnqGOEym/WlBOVXweHU+Q+/VP0lqqI8lqeDx9IjBqo=
 github.com/ForceCLI/force v1.16.0 h1:69d4FvuXt683J7E0wKj8x6QC0ok/+Djhj838eoTDLhQ=
 github.com/ForceCLI/force v1.16.0/go.mod h1:cKt+CBSccA9doQn03m76Jmre2CoiFL9y40QlssNiG8A=
-github.com/ForceCLI/force-md v0.76.0 h1:B8J9NT0DsSwYsd+DOn1jbW928hqiYUUJ90XEj4Yh/PM=
-github.com/ForceCLI/force-md v0.76.0/go.mod h1:LWl4kxDDILnj9vqQ/Me5ppHwY37f9jtcHnDAgPiI+kg=
+github.com/ForceCLI/force-md v0.77.0 h1:C2YTeXeLG1BkhDRSS4CyFQu2eJfkszN3amhKLGB6BTc=
+github.com/ForceCLI/force-md v0.77.0/go.mod h1:LWl4kxDDILnj9vqQ/Me5ppHwY37f9jtcHnDAgPiI+kg=
 github.com/ForceCLI/inflect v0.0.0-20130829110746-cc00b5ad7a6a h1:mMd54YgLoeupNpbph3KdwvF58O0lZ72RQaJ2cFPOFDE=
 github.com/ForceCLI/inflect v0.0.0-20130829110746-cc00b5ad7a6a/go.mod h1:DGKmCfb9oo5BivGO+szHk2ZvlqPDTlW4AYVpRBIVbms=
 github.com/GoogleCloudPlatform/grpc-gcp-go/grpcgcp v1.5.0/go.mod h1:dppbR7CwXD4pgtV9t3wD1812RaLDcBjtblcDF5f1vI0=
@@ -735,8 +737,8 @@ github.com/ncruces/go-strftime v1.0.0/go.mod h1:Fwc5htZGVVkseilnfgOVb9mKy6w1naJm
 github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e/go.mod h1:zD1mROLANZcx1PVRCS0qkT7pwLkGfwJo4zjcN/Tysno=
 github.com/nxadm/tail v1.4.4 h1:DQuhQpB1tVlglWS2hLQ5OV6B5r8aGxSrPc5Qo6uTN78=
 github.com/nxadm/tail v1.4.4/go.mod h1:kenIhsEOeOJmVchQTgglprH7qJGnHDVpk1VPCcaMI8A=
-github.com/octoberswimmer/aer v1.7.11 h1:LTUwwZSPS84n/SJyU/UL1aYCAornC59221lwY/PBM4A=
-github.com/octoberswimmer/aer v1.7.11/go.mod h1:l17KMpPHs0xahWBUyljdShrXSluxUTMJ4qn1Eduy024=
+github.com/octoberswimmer/aer v1.7.12 h1:IY+0dh3xmmmuYR9nctLsit+FgZsBLlXwuih3Rs65k/s=
+github.com/octoberswimmer/aer v1.7.12/go.mod h1:9pCpVW5+PmTL+eIKT4lzJWp/k3Z6cbM1x+yz9gDUIVQ=
 github.com/octoberswimmer/antlr/v4 v4.13.1-octoberswimmer.3 h1:LQNXELq1U8IsyVp+mh9ZEWrHj68++spgnOV2P6oNqKY=
 github.com/octoberswimmer/antlr/v4 v4.13.1-octoberswimmer.3/go.mod h1:pHLfGz+l3a2OKxb2g1xTnLaOE4NvC9rX7AfzTCOyUVM=
 github.com/octoberswimmer/apexfmt v0.71.0 h1:PGuimcB3Ngwpfom9wodjK4ozS9mQ5UStPOFtXesVPVg=
@@ -745,8 +747,6 @@ github.com/octoberswimmer/digger v0.39.0 h1:7HihSKaRWOuZe507AyIffeVP5vQugnxtnUrI
 github.com/octoberswimmer/digger v0.39.0/go.mod h1:gNAks190kBOj7KIFW51hTlrN5Oe5QK+Q7Mga0dLR96A=
 github.com/octoberswimmer/libc v1.67.7-octoberswimmer.10 h1:YZFHLPPGkZQnQ4/6mQ5wgg4WgU1BSQa14woXBT/pTYU=
 github.com/octoberswimmer/libc v1.67.7-octoberswimmer.10/go.mod h1:autJl1NpRPuRGer9wOlY4LzhoHDieq6H7YDFZadMgNI=
-github.com/octoberswimmer/mangle v0.5.0-octoberswimmer.1 h1:uvQnxPR1JnI6rEBOlhbGwMiuCQXWLwQAd92HhKlZCL8=
-github.com/octoberswimmer/mangle v0.5.0-octoberswimmer.1/go.mod h1:vRyMW+12BnLtDKYrN3YsbktLZKOyuLmRrEW5pnZz/Xs=
 github.com/octoberswimmer/memory v1.11.0-octoberswimmer.12 h1:dKye/2ieW08ofL9T27BRrZQ008qsasZ4qDKhH42iV5s=
 github.com/octoberswimmer/memory v1.11.0-octoberswimmer.12/go.mod h1:qAxvZaeFZnTB98TgFzMYVAawXSSXNHRdgf8fSS47svc=
 github.com/octoberswimmer/regexp2 v1.11.5-octoberswimmer.4 h1:AmX+T/mxi+QFQ3Oe8uqW/3sjsjo5K0eZ9xCHdE2xn/o=
@@ -1000,8 +1000,8 @@ golang.org/x/exp v0.0.0-20200207192155-f17229e696bd/go.mod h1:J/WKrq2StrnmMY6+EH
 golang.org/x/exp v0.0.0-20200224162631-6cc2880d07d6/go.mod h1:3jZMyOhIsHpP37uCMkUooju7aAi5cS1Q23tOzKc+0MU=
 golang.org/x/exp v0.0.0-20230206171751-46f607a40771/go.mod h1:CxIveKay+FTh1D0yPZemJVgC/95VzuuOLq5Qi4xnoYc=
 golang.org/x/exp v0.0.0-20231006140011-7918f672742d/go.mod h1:ldy0pHrwJyGW56pPQzzkH36rKxoZW1tw7ZJpeKx+hdo=
-golang.org/x/exp v0.0.0-20260112195511-716be5621a96 h1:Z/6YuSHTLOHfNFdb8zVZomZr7cqNgTJvA8+Qz75D8gU=
-golang.org/x/exp v0.0.0-20260112195511-716be5621a96/go.mod h1:nzimsREAkjBCIEFtHiYkrJyT+2uy9YZJB7H1k68CXZU=
+golang.org/x/exp v0.0.0-20260611194520-c48552f49976 h1:X8Hz2ImujgbmetVuW+w2YkyZChE3cBpZi2P158rTG9M=
+golang.org/x/exp v0.0.0-20260611194520-c48552f49976/go.mod h1:vnf4pv9iKZXY58sQE1L86zmNWJ4159e1RkcWiLCkeEY=
 golang.org/x/image v0.0.0-20180708004352-c73c2afc3b81/go.mod h1:ux5Hcp/YLpHSI86hEcLt0YII63i6oz57MZXIpbrjZUs=
 golang.org/x/image v0.0.0-20190227222117-0694c2d4d067/go.mod h1:kZ7UVZpmo3dzQBMxlp+ypCbDeSB+sBbTgSJuh5dn5js=
 golang.org/x/image v0.0.0-20190802002840-cff245a6509b/go.mod h1:FeLwcggjj3mMvU+oOTbSwawSJRM1uh48EjtB4UJZlP0=

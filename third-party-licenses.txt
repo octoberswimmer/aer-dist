@@ -1,7 +1,7 @@
 # Third Party Software License Attributions
 
 ================================================================================
-bitbucket.org/creachadair/stringset v0.0.11
+bitbucket.org/creachadair/stringset v0.0.14
 BSD-3-Clause
 ================================================================================
 
@@ -35,7 +35,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 ================================================================================
-codeberg.org/TauCeti/mangle-go v0.5.0-octoberswimmer.1
+codeberg.org/TauCeti/mangle-go v0.7.1-0.20261104072220-7a6928e88d86
 Apache-2.0
 ================================================================================
 
@@ -272,7 +272,7 @@ THE SOFTWARE.
 
 
 ================================================================================
-github.com/ForceCLI/force-md v0.76.0
+github.com/ForceCLI/force-md v0.77.0
 MIT
 ================================================================================
 
@@ -7502,7 +7502,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 ================================================================================
-golang.org/x/exp v0.0.0-20260112195511-716be5621a96
+golang.org/x/exp v0.0.0-20260611194520-c48552f49976
 BSD-3-Clause
 ================================================================================
 
