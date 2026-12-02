@@ -317,7 +317,50 @@
   tests that `sf flow run test` and `sf logic run test` request, including with
   `--test-category Flow`, and includes flow tests in a run of all tests. It
   returns their results as `FlowTestResult` rows and accepts `FlowTest`
-  components in deployments and destructive changes.
+  components in deployments and destructive changes. A flow test that gives
+  its triggering record's field values and names no data class runs too: aer
+  saves the record without running its triggers or flows and runs the flow
+  for it; a test whose record sets an Id or lookup field is reported as
+  unsupported. A test that selects a scheduled path runs the flow from that
+  path, and a test of a flow with scheduled paths that selects none runs the
+  immediate path; a test that selects an asynchronous path or a path the flow
+  does not have fails the run. When the flow ends with an unhandled fault,
+  the test's assertions are evaluated against the interview, as in an org,
+  and an assertion comparing a Create Records element or an action call with
+  a Boolean compares the element's value as the org does: a Create Records
+  element that ran equals neither `true` nor `false`, an action that ran is
+  `true`, and an element that did not run equals neither.
+- **`aer deduce` describes where code runs and what values it holds.** New
+  facts describe the SOQL queries, DML statements, method calls, property
+  accesses, operators and loops in each method: their locations, the code
+  they occur in and the loop that repeats them, the methods they invoke,
+  their arguments and receivers, the fields they select or set, their access
+  modes, and the bind variables of queries with the null checks that guard
+  them. Each overload of a method has an entity of its own, linked by
+  `overloadOf`. A value analysis runs each method in the calling contexts
+  that pass it known argument and field values, and records which calls and
+  operations can run in each context, null dereferences and where the null
+  came from, bind variables that can be null (`nullBind`), are known
+  (`knownBind`) or come from a queried record's field (`fieldBind`), and the
+  schema describe checks (`isAccessible`, `isCreateable` and the others) that
+  hold on every path to an operation (`DescribeCheck`). It follows field and
+  collection values, the class of an object created with `new`, describe
+  results, and String operations on known values, and evaluates
+  `Test.isRunningTest()` as false. Only the facts a program and its queries
+  read are generated, so a program that reads none of them runs as fast as
+  before.
+- **`aer server` defines design tokens and previews Lightning Experience
+  themes.** Lightning web components that use SLDS design tokens
+  (`var(--lwc-<token>)`) or the tokens of the org's `defaultTokens` Aura
+  bundle (`var(--c-<token>)`) get their values on the LWC preview and embed
+  pages, the Lightning shell, its modal pages and Aura app pages. The theme
+  of a `LightningExperienceTheme` and `BrandingSet` in source colors the
+  brand palette, buttons, toggles, active tabs, progress bars, check marks
+  and links. Salesforce does not publish how it derives a theme's shades
+  from its brand color; aer's shades approximate those captured from an org
+  and are not exact. A Lightning page's render report and an LWC preview's
+  header show the active theme, and clicking its name lists the themes in
+  source to choose from.
 
 ### Fixes and performance
 
@@ -510,6 +553,12 @@
   whose `RelatedRecordId` another service resource already has is rejected
   with `DUPLICATE_VALUE`. aer saved these records without the derived values
   and checks.
+- **An active flow that leaves out a quick action's required input is
+  rejected.** A flow whose quick action call omits an input the action's
+  layout requires fails to load with "field integrity exception: unknown
+  (Enter a value for the Assigned To ID input parameter.)", as a deploy to
+  an org fails, unless `--skip-errors` leaves the flow out. A required
+  picklist input with a default value may be omitted.
 
 ## v1.6.30 — 2026-12-01
 
