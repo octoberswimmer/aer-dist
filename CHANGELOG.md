@@ -511,6 +511,133 @@
   with `DUPLICATE_VALUE`. aer saved these records without the derived values
   and checks.
 
+## v1.6.30 — 2026-12-01
+
+- **Queries and triggers on the Location and Address objects compile.** A
+  bare `Location` or `Address` names the compound value type, so reading a
+  field off a single-row query such as
+  `[SELECT Description FROM Location WHERE Id = :id].Description`, or off
+  `Trigger.new[0]` in a trigger on either object, failed with "Variable does
+  not exist". These now read the object's fields, as in sfapex. A flow on
+  either object, or one that gets either object's records, also failed to
+  load with the same error, and now runs.
+- **An Address can be inserted without a Name.** `Address.Name` was a
+  required text field that code could not set, so every Address insert
+  failed. It is now an auto-number (`A00000001`, `A00000002`, ...), and
+  setting it raises "Field Name is not editable", as in sfapex.
+- **An auto-number value carried by a record is discarded on insert.** A
+  record built with `JSON.deserialize` or `clone(..., preserveAutonumber)`
+  kept its auto-number value when inserted. As in sfapex, the before
+  insert triggers now see null, the after insert triggers and the stored
+  record get the next number, and the caller's record keeps the value it
+  carried.
+- **Changing a record's currency converts its amounts.** In a multi-currency
+  org, an update that changes `CurrencyIsoCode` left the record's currency
+  fields unchanged. As in sfapex, each currency field the update does not
+  set is now converted to the new currency at the org's rates and rounded to
+  the currency's decimal places (USD 100 becomes EUR 90.00 at a rate of 0.9),
+  and the before update triggers see the converted amounts.
+- **A service appointment takes its parent's account, contact, subject and
+  address.** With Field Service, an appointment under a work order or work
+  order line item now gets the parent's `Subject`, `Description` and
+  `WorkTypeId`, the work order's `AccountId` and `ContactId`, and the
+  parent's address when it has none of its own. An appointment under an
+  account gets that account, and one under an asset, case or opportunity
+  gets the parent's account. The values are set after the appointment's
+  before insert triggers and validation rules run, as in sfapex. A work
+  order inserted with a country given by name, such as `Country = 'Canada'`,
+  in an org with a default country no longer fails with "Mismatched
+  integration value and ISO code".
+- **Exceptions and nested `HttpRequest`s print as in sfapex.** An
+  exception constructed from a cause alone had a null message; its message is
+  now "Script-thrown exception". A standard exception outside the `System`
+  namespace, such as `Canvas.CanvasRenderException`, prints under its simple
+  class name. An `HttpRequest` held in a field or collection of an object
+  printed as `System.HttpRequest:[endpoint=...]`, and as "(already output)"
+  the second time; it now prints as the request each time.
+- **`getDmlId()` of a failed upsert row is null for a record the upsert
+  would have created.** It returned an empty string; it now returns null, as
+  for an insert.
+- **`@AuraEnabled` methods read SObject parameters by Salesforce's rules.** A
+  generic `SObject` parameter sent from a component without an `attributes`
+  key failed. The type is now read from a `sobjectType` key, or else from the
+  record's Id. A record with neither, or one that carries an `attributes`
+  key, fails the action with "Unable to read SObject", and the component
+  receives that message alone, as in Salesforce.
+- **Callouts from source loaded into a namespace are authorized by its remote
+  sites.** Source loaded with `--default-namespace` or `path@ns` lost its
+  remote site settings and external credentials, so every callout it made
+  was refused as unauthorized.
+- **Flows saved at API 68.0, which end each path with an End element, run.**
+  aer failed to load such flows. A fault connector to an End element handles
+  the fault. The deploy errors Salesforce gives for End elements in a
+  free-form flow and for a fault connector that goes directly to an End
+  element are reported.
+- **A flow aer cannot translate fails the run.** An element aer could not
+  translate was dropped, and the flow ran without it. `aer test` now fails on
+  such a flow unless `--skip-errors` is given, and an `aer server` deploy of
+  it fails. A flow that Salesforce would reject at deploy is also no longer
+  available to `Flow.Interview` under `--skip-errors`, `--reference` or in
+  `aer server`.
+- **Create Records elements that check for matching records or upsert run.**
+  An element that checks for matching records creates the record when none
+  matches, and skips it or updates the match (the most recently modified one
+  when several match) as configured. An element that upserts saves its
+  records on their external ID field or Id, all-or-none only when
+  `doesUpsertAllOrNone` is true. `$Flow.FaultMessage` and the flow's
+  exception report each failed and rolled-back record in the form Salesforce
+  uses for the flow's API version, and an unhandled failure in a
+  record-triggered flow fails the triggering save with the first error's
+  status code.
+- **A flow that saves a value too long for its field fails with
+  `STRING_TOO_LONG`.** aer skipped the length check for DML that a flow ran.
+- **Before-save flows that assign a read-only field follow the flow's API
+  version.** A flow that assigned a read-only field such as
+  `WorkOrder.DurationInMinutes` failed with an uncatchable "Field is not
+  writeable". As in Salesforce, a flow saved at API 65.0 or earlier now
+  stores the value it assigns, and one saved at 66.0 or later fails the save
+  with `INVALID_FIELD_FOR_INSERT_UPDATE`, "Invalid target field for field
+  update.", which `catch (DmlException e)` catches. In other elements the
+  field is treated as a formula field: an Assignment skips it, and a Create
+  or Update Records element fails with "Unable to create/update fields". An
+  after-save flow that assigned one previously stopped the whole run.
+- **Flows with duplicate component names or split metadata elements are
+  rejected.** A flow in which two elements, outcomes, variables, formulas or
+  other components share a name, compared without regard to case, fails to
+  load with "Duplicate developer name: <name>". Any metadata file whose
+  same-named elements are not adjacent fails with "Error parsing file:
+  Element variables is duplicated at this location in type Flow", as a
+  Salesforce deploy reports it.
+- **Flow type specifiers follow Salesforce's rules.** A Get Records result
+  read through `Owner` with a type specifier, such as
+  `Get_Lead.Owner:User.LastName`, read null and now returns the value. A
+  reference through `What`, `Who`, `RelatedTo` or `RelatedRecord` with a type
+  specifier is rejected with the org's message, such as `Set_Value
+  (Assignment) - The field relationship "$Record.What:Account.Name" isn't
+  supported.` Other relationships, such as FeedItem's
+  `$Record.Parent:Custom__c.Id`, are accepted. In a namespaced org, a type
+  specifier that names a custom object without the namespace
+  (`Parent:Widget__c` for `ns__Widget__c`) is rejected, as the org does not
+  apply its namespace there.
+- **Flows can call quick actions.** A flow's quick action call, and
+  `Invocable.Action.createCustomAction` of type `quickAction` from Apex,
+  perform the action, with each input parameter but `contextId` setting a
+  field of the record it saves. The global and object-specific actions every
+  new org has (`NewTask`, `LogACall`, `NewContact`, `Case.NewChildCase`,
+  `Task.Defer` and others) are available without being in the source,
+  including to code of a package loaded with `path@ns`.
+- **Quick action describe and template calls read the org's actions.**
+  `QuickAction.describeAvailableQuickActions` and `describeQuickActions`
+  returned placeholder actions, and `retrieveQuickActionTemplate(s)` guessed
+  an action's type and target from its name. They now describe the actions
+  defined in the source and the standard ones: each action's type, label,
+  target object, parent field, record type, default values and layout, and a
+  template's default values hold the layout's fields, the context record in
+  matching lookups and the predefined values. `describeAvailableQuickActions`
+  of an unknown object raises `SecurityException` "sObject type '...' is not
+  supported". A literal predefined value on a field type Salesforce rejects
+  fails schema preparation, or removes the action under `--skip-errors`.
+
 ## v1.6.29 — 2026-11-30
 
 - **An update of a person account's contact saves the person account.**
