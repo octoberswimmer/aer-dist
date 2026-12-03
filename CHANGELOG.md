@@ -560,6 +560,170 @@
   an org fails, unless `--skip-errors` leaves the flow out. A required
   picklist input with a default value may be omitted.
 
+## v1.6.31 — 2026-12-03
+
+- **More code that sfapex rejects fails to compile.** These compiled and now
+  report sfapex's message:
+  - `-`, `*` and `/` on Strings, and arithmetic on Id, Boolean, Object, Blob,
+    List and SObject values: "Arithmetic expressions must use numeric
+    arguments". `Id + 1` is an error, and `Id + String` still concatenates.
+  - `return new List<Account>();` from a method declared to return `Account`:
+    "Illegal conversion from List<Account> to Account". A SOQL query still
+    returns its single row.
+  - an increment of an increment, such as `++++i`, in a `for` loop's update
+    clause: "Expression cannot be assigned"
+  - a `final` `for` loop variable: "Unexpected token 'final'."
+  - `System.CustomizationType`, `System.OrgMetricPublishTypeEnum`,
+    `System.OrgMetricServiceEnum` and `System.OrgMetricTypeEnum`: "Type is not
+    visible"
+- **A `for` loop's update clause can be any expression.** An update such as
+  `i + 1`, a field read, a cast or a conditional failed at run time with
+  "unsupported statement". It now runs with its value discarded, as in sfapex.
+- **Writing to a `final` variable that holds a value raises
+  `System.FinalException`.** A `++` on a final local, parameter or field
+  changed the variable. As in sfapex, writing to a final local, parameter,
+  catch variable or field whose value is not null now raises "Final variable
+  has already been initialized". A final variable that holds null can still be
+  assigned.
+- **An interface nested in one class no longer matches a same-named interface
+  nested in another.** A class implementing `BeforeInsert.Populator` was an
+  instance of `BeforeUpdate.Populator`, and a cast to it succeeded. The
+  `instanceof` is now false and the cast raises `System.TypeException`.
+- **`List.sort` raises `ListException` when a comparison returns null.** A null
+  from `compareTo` raises "One or more of the items in this list is not
+  Comparable.", and a null from a `Comparator`'s `compare` raises "One or more
+  of the items in this list cannot be compared." The list was sorted anyway.
+- **Standard enum constants are spelled, listed and ordered as in an org.**
+  `name()`, `String.valueOf()` and `values()` of ConnectApi and other standard
+  enums returned uppercase constants (`ADDRESS` where an org returns
+  `Address`), and `values()` listed many enums in a different order, with
+  constants missing or extra. `ordinal()` of `System.AccessType` and
+  `System.TriggerOperation` disagreed with `values()`. ConnectApi types are
+  also named `ConnectApi`, not `ConnectAPI`, in `Type.getName()` and in error
+  messages.
+- **JSON rejects the ConnectApi types sfapex does not serialize.**
+  `JSON.serialize`, `serializePretty` and `JSONGenerator` raise "Only output
+  types from ConnectApi support serialization" for a ConnectApi enum constant
+  or input object, and `JSON.deserialize`, `deserializeStrict` and
+  `JSONParser.readValueAs` raise "Only top-level input types from ConnectApi
+  support deserialization" for any target other than a top-level input type.
+- **`Context.IndustriesContext` is available.** It compiles and constructs as
+  in an org with Revenue Cloud, also in a namespace that declares a class named
+  `Context`.
+- **`VisualEditor.DesignTimePageContext` has its `entityName` and `pageType`
+  fields.** A dynamic picklist that read either field failed.
+- **More governor limits are counted and enforced.**
+  `Limits.getAggregateQueries()` counts each parent-child subquery and raises
+  "Too many SOQL aggregate queries" past 300 (600 in asynchronous Apex).
+  `Limits.getQueryLocatorRows()` counts the rows of `Database.getQueryLocator`
+  and raises "Too many query locator rows" past 10,000, with 50 million
+  allowed in a batch job's `start()`. Inline SOSL counts toward
+  `getSoslQueries()`. `Messaging.PushNotification.send` counts toward
+  `getMobilePushApexCalls()`, raises "Too many Mobile Apex push calls" at the
+  11th call, and raises `System.NoAccessException` "Invalid connected
+  application" as sfapex does. The aggregate, query locator and push counters
+  always returned 0 before.
+- **`System.enqueueJob` rejects a delay above ten minutes.** A delay of more
+  than 10 minutes, given as an Integer or through
+  `AsyncOptions.MinimumQueueableDelayInMinutes`, raises
+  `System.InvalidParameterValueException`: "Delay must be less than or equal
+  to 10 minutes".
+- **`QueueableDuplicateSignature.Builder` rejects null and over-length
+  components.** `addId`, `addInteger` and `addString` raise
+  `System.InvalidParameterValueException` for null and
+  `System.DuplicateMessageException` when the signature would exceed 32 bytes.
+- **`without sharing` code can abort jobs without Modify All Data.**
+  `System.abortJob` required the permission in any code. It is now required
+  only when the calling code enforces sharing.
+- **The default `BusinessHours` record is open 24 hours a day.** Without a
+  `BusinessHoursSettings` file, the Default record was open weekdays 09:00 to
+  17:00 in America/Chicago, so `BusinessHours` methods gave results that
+  depended on when the tests ran. It is now open 24 hours on all seven days in
+  America/Los_Angeles, as in a new org. `BusinessHours.nextStartDate` also
+  drops seconds and milliseconds from its result.
+- **`Security.stripInaccessible` removes fields the describe reports as not
+  writeable.** `CREATABLE` removes fields that are not createable, and
+  `UPDATABLE` and `UPSERTABLE` remove fields that are not updateable, such as
+  `Event.IsRecurrence`.
+- **Revenue Cloud: Asset lifecycle fields are writeable, and standard child
+  relationships resolve.** With `--feature RevenueCloud`,
+  `Asset.CurrentQuantity`, `HasLifecycleManagement`, `LifecycleStartDate`,
+  `LifecycleEndDate` and `TotalLifecycleAmount` can be set in a constructor and
+  inserted. Subqueries such as `QuoteLineItem.QuoteLineItemAttributes` and
+  `Product2.ProductCategoryProducts` compile, and so do child relationships
+  that need no feature, such as `Account.AccountContactRoles` and
+  `Product2.Attachments`. `Case.IsClosedOnCreate` is rejected as a constructor
+  argument, as in sfapex.
+- **`NoteAndAttachment`, `AttachedContentDocument` and `CombinedAttachment`
+  subqueries return rows.** They returned none; they now list a record's
+  notes, attachments and linked files.
+- **`Database.insertImmediate` and the other immediate and async DML methods
+  accept the standard objects Salesforce accepts.** A class passing a
+  `List<AssetStatePeriodAttribute>` to `insertImmediate` was rejected with
+  "Argument must be of virtual sObject type."
+- **Share objects have the fields an org describes.** A share no longer has
+  `CreatedDate`, `CreatedById`, `SystemModstamp`, `Name` or `OwnerId` fields,
+  and in an org with divisions every share except `IndividualShare` has a
+  read-only `Division` field.
+- **Record collections with the `ConversationInsights` feature.** The feature
+  adds `VideoCall`, `SharingRecordCollection`, its items and members, and its
+  share object, and maintains the collection's group, sharing, record count
+  and 100-item limit as an org does. A reference to any of the objects turns
+  the feature on. Without it, `VideoCall` is no longer defined.
+- **`PermissionSetTabSetting` and `MutingPermissionSet` are setup objects for
+  mixed DML.** Inserting either after a `PermissionSet` failed with
+  `MIXED_DML_OPERATION`, and DML on them beside `Account` DML passed. Both now
+  behave as in sfapex.
+- **`ObjectPermissions` accepts `UserExternalCredential`.** An insert naming
+  it, or permission set metadata granting it, failed with
+  `INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST`.
+- **`CartExtension.CartTestUtil` works without state and country picklists.**
+  `getCart` failed with an unknown column in such an org.
+- **More flow formula functions convert.** `ABS`, `CEILING`, `FLOOR`,
+  `MCEILING`, `MFLOOR`, `MAX`, `MIN`, `SQRT`, `EXP`, `LN`, `LOG`, `TRUNC` and
+  `^` were reported as unsupported; they now give the values an org gives,
+  including its blank results. Subtracting `MOD`, `VALUE`, `ROUND` or a
+  numeric `IF` from a date, and `ROUND` of an Integer, failed to compile.
+  `DATETIMEVALUE` of a Date returned the Date, so adding a fraction of a day
+  kept whole days; it now returns midnight GMT of the date.
+- **Flows read typed SObject outputs of Apex actions.** An action output typed
+  by the action's data type mappings, such as `Get_Account.record.Name` or a
+  loop over a `List<SObject>` output, failed the generated flow class's type
+  check with "Variable does not exist", and no tests ran.
+- **Tooling API: `ManageableState`, saved API versions and `classId` test
+  runs.** Tooling queries on `ApexClass` and `ApexTrigger` return
+  `ManageableState`, the saved API version, `IsValid` and `BodyCrc`, and apply
+  every `WHERE`, `ORDER BY` and `LIMIT`, including to the classes of `.pkg`
+  files. A query with `columns=true`, which `sf data query --use-tooling-api`
+  sends, returns column metadata. `runTestsSynchronous` and
+  `runTestsAsynchronous` accept a test class named by `classId`,
+  `RunLocalTests` leaves out installed packages' tests, and both return the
+  result fields and errors Salesforce returns. A class saved through the API
+  into a namespaced org got a second `ApexClass` row, and a check-only or
+  failed deploy changed the loaded class; neither happens now.
+- **Saving a class through the Tooling API or under `aer test --watch` no
+  longer breaks unchanged classes.** With an empty cache, a method of a class
+  the change did not touch could fail with "add() called on non-list object".
+- **`aer package mock` fixes**
+  - An interface the mock inferred inside an outer class was created as
+  a top-level type, and loading failed with `STRING_TOO_LONG` when the outer
+  class's name was longer than 15 characters.
+  - Interface method stubs no longer collide with a parent class's methods, now
+  cover overloads, give a batch class a matching `start()`, and include
+  interfaces of other installed packages.
+  - A flow's custom trigger object was stored as its `01I` Id, and the flow
+  failed with "Invalid type".
+- **Calls through a package's nested interface that extends a same-named
+  interface succeed.** A call failed with "not accessible" when the method
+  came from an extended interface of the same simple name nested in another
+  class.
+- **Visualforce: `and`, `or` and `not` as variable names, and markup that
+  matches Salesforce.** `{!or.Name}` under `<apex:repeat var="or">` failed to
+  parse. `apex:pageBlockSection` renders its cells, labels and collapse image,
+  panels and links no longer add their ids to the client ids of the components
+  inside them, and whitespace before a component tag is dropped, as in an org.
+  Scripts that looked up the longer client ids must use the shorter ones.
+
 ## v1.6.30 — 2026-12-01
 
 - **Queries and triggers on the Location and Address objects compile.** A
