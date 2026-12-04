@@ -361,6 +361,20 @@
   and are not exact. A Lightning page's render report and an LWC preview's
   header show the active theme, and clicking its name lists the themes in
   source to choose from.
+- **`aer package why` lists the components of a dependency that source
+  uses.** `aer package why ghcr.io/acme/core force-app` prints each component
+  of the dependency the source uses, each component that uses it, the
+  relationship between them, and the file and lines of the use: each call and
+  each read or write of an SObject field. A dependency pinned in `aer.lock`
+  may be named by the last segment of its name (`core`). `--from` prints the
+  uses of another locked package instead, and `--from <name>:<tag>` reads
+  both packages from the registry without a workspace. When nothing of the
+  dependency is used, the command lists the other packages that use it.
+  `--format tsv` prints one use per line. `aer deduce` has the facts behind
+  it: a new `sourcePackage` fact names the package a component comes from,
+  new `fieldRead` and `fieldWritten` facts locate each field access by file,
+  line and column, and a new "Dependencies between packages" example lists
+  the uses between every pair of packages.
 
 ### Fixes and performance
 
@@ -559,6 +573,21 @@
   (Enter a value for the Assigned To ID input parameter.)", as a deploy to
   an org fails, unless `--skip-errors` leaves the flow out. A required
   picklist input with a default value may be omitted.
+- **Deleting a list of records keeps their share rows in the recycle bin.**
+  Deleting several records at once deleted their manual share rows
+  permanently, and undeleting the records restored none of them; the share
+  rows now return with the records. Share rows also carry `LastModifiedDate`
+  and `LastModifiedById` again.
+- **`String` methods charge the heap once.** A `String` method that returned
+  a `String` already counted against the heap, such as `String.valueOf(s)`,
+  counted it a second time, and a `String` method's result passed to another
+  `String` method stayed counted after the call. `Limits.getHeapSize()` now
+  matches Salesforce in both cases.
+- **`aer test` starts the longest test classes first.** aer records how long
+  each test method takes and starts the classes expected to take longest
+  first, instead of the classes with the most test methods, and gives a
+  long-running class more VMs while others finish, which shortens parallel
+  runs.
 
 ## v1.6.31 — 2026-12-03
 
