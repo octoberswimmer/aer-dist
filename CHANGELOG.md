@@ -589,6 +589,166 @@
   long-running class more VMs while others finish, which shortens parallel
   runs.
 
+## v1.6.32 — 2026-12-05
+
+- **`aer server` serves more of the SOAP, REST and Tooling APIs.** The SOAP
+  Apex API answers `compileClasses`, `compileTriggers` and `compileAndTest`,
+  which returned `UNKNOWN_OPERATION`. The REST API adds `/composite`,
+  `/composite/graph`, `/composite/batch`, `/composite/tree`, the sObject
+  Collections resources, `/limits` and `/limits/recordCount`, and record reads
+  return `ETag` and `Last-Modified` and honor `If-Match`, `If-None-Match` and
+  `If-Unmodified-Since`. The Tooling API adds `/tooling/composite`, its batch
+  and tree resources, `MetadataContainer`, `ApexTriggerMember` and
+  `ContainerAsyncRequest` records, and saving triggers through
+  `sobjects/ApexTrigger`. Class and trigger reads report a `SymbolTable`.
+- **Compile errors report the line and column the sfapex compiler gives.** An
+  error points at the name of a declaration, method or field, or at the start
+  of the offending code, as in an org.
+- **More code that sfapex rejects fails to compile.** These compiled and now
+  report sfapex's message:
+  - a constructor that calls no `super(...)` or `this(...)`, or a class with
+    no constructor, when the superclass has no constructor without
+    parameters: "No default constructor available in super type: Parent"
+  - `new`, `super(...)` or the implicit `super()` reaching a constructor that
+    is not visible: "Method is not visible: void Parent.<init>(Integer)". A
+    private constructor, or one with no access modifier, is visible only in
+    its top-level class, and a protected one also in subclasses.
+  - a call to a protected method from a class that does not extend the
+    method's class, and a call to a method with no access modifier from
+    another top-level class. Source loaded with `@ns` or
+    `--default-namespace` could also call another class's private methods
+    and constructors.
+  - a cast or `instanceof` between two unrelated standard library classes,
+    such as `System.Url` and `System.Pattern`
+  - `@Override` on a method of a class whose superclass does not exist, which
+    is reported beside "Invalid type"
+  - `new X()`, `FROM X` and `Schema.SObjectType.X` for a standard object the
+    org does not have: "Invalid type: Schema.X", "Didn't understand
+    relationship" for a subquery, and "Variable does not exist"
+  - constructor arguments of exception classes, collection copies,
+    `valueOf(null)`, `Object` operands of arithmetic and boolean operators,
+    missing static members of System classes, `@future` and `webService`
+    method rules, interface and enum visibility, nesting depth, SOQL bind
+    types and DML on values that are not SObjects
+- **More code that compiles in sfapex is accepted.**
+  - `??` accepts operands when either can be assigned to the other and when
+    both are `String` or `Id`. `DMLMock` and `TestingUtils` in
+    apex-dml-mocking failed with "Incompatible types in null coalescing
+    operator: Id, String".
+  - `record ?? [SELECT ... LIMIT 1]` with a query of the record's object
+    compiles and assigns the queried row. It failed with "Incompatible types
+    in null coalescing operator: Organization, List<Organization>".
+  - A `testMethod` method in a class without `@IsTest` compiles in a class
+    saved before API 28.0. From 28.0 the error is reported once, not twice.
+  - `Schema.SObjectType.class` no longer reports "Variable does not exist".
+- **`ZipReader` entries return their content, and `ZipWriter` keeps each
+  entry's settings.** `getContent()` of an entry from `getEntries()`,
+  `getEntriesMap()` or `getEntry()` returned null, and now returns the
+  uncompressed bytes; an entry that cannot be read raises
+  `Compression.ZipException`, and a CRC-32 mismatch is not an error.
+  `ZipWriter.getArchive()` deflated every entry and dropped its comment and
+  modification time. It now writes each entry's method, comment and last
+  modification time, and `setLastModifiedTime` and the five-argument
+  `addEntry` raise "modTime may not be null" for a null time. As in sfapex,
+  the list `getEntryNames()` returns is not equal to a `List<String>` of the
+  same names, and its `contains()` and `indexOf()` do not find them.
+- **`SObject.get` with a field token returns the Integer that `put` stored.**
+  `put()` of an Integer into a Number, Currency or Percent field made
+  `get(Account.AnnualRevenue)` return a Decimal, so comparing it in a
+  `List<Object>` failed with "Expected: (10), Actual: (10)". A field name or
+  a field read still returns a Decimal. A Decimal assigned to a field with no
+  decimal places keeps its scale (`10.0` reads back as `10.0`), and records
+  holding `10.0` and `10.00`, or an Integer and a Decimal put into the same
+  field, are not equal.
+- **`JSON.deserialize` rejects an object or array read into a primitive.** A
+  JSON object or array read into a `String` member became text such as
+  `"map[text:hello]"`; it now raises `System.JSONException`: "Illegal value
+  for primitive", for every primitive type. Into an SObject text field it
+  raises "Cannot deserialize instance of string from START_OBJECT value ..."
+  or "... from START_ARRAY value ...", where an object was stored as a map and
+  an array ignored.
+- **Collection copies check the runtime type of the source list.** Copying a
+  `List<SObject>` returned by `Security.stripInaccessible` with
+  `new List<Account>(...)` produced a list whose only element was the source
+  list. The List copy constructor and `Set.addAll()` now copy records of the
+  target object and raise "Collection store exception adding all
+  List<Account> to List<Opportunity>" for records of another object, and the
+  Set copy constructor and `Set.add()` raise "Collection store exception
+  adding Account to Set<Opportunity>", where one raised an error Apex could
+  not catch.
+- **The heap limit exception is raised at 50 MiB.** "Apex heap size too large"
+  was raised only past eight times the synchronous heap limit. As in sfapex,
+  it is now raised once `Limits.getHeapSize()` passes 50 MiB, in synchronous
+  and asynchronous code. Improve heap accounting for collections, and in
+  test methods, triggers and async jobs.
+- **`Test.getEventBus().fail()` fails events a failure callback publishes on
+  the next call.** An event republished from `onFailure` was dropped, so the
+  callback ran once however many times `fail()` was called. It now stays
+  pending for the next `deliver()` or `fail()`.
+- **Email activities respect record access, and Enhanced Email can be
+  turned off.** With `setSaveAsActivity(true)`, `Messaging.sendEmail` saved a
+  Task on a `whatId` the sender could not read. With Enhanced Email on,
+  sharing-enforcing code now gets `INSUFFICIENT_ACCESS_OR_READONLY` and no
+  Task, and a flow's Send Email action with `logEmailOnSend` faults.
+  `enableEnhancedEmail` in `settings/EmailAdministration.settings` is read
+  (on by default); with it off, `EmailMessage.RelatedToId` and `Source` are
+  removed, and `EmailMessage` and `EmailMessageRelation` exist only when
+  `enableEmailToCase` in `Case.settings` is on.
+- **Owners must be visible under a Private User sharing model.** An insert or
+  owner change naming a user the running user cannot read fails with
+  `INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY`.
+- **A flow's Send Email action checks its sender and recipients.** A
+  `senderType` of `OrgWideEmailAddress` naming an address the org does not
+  have faults with "Org-Wide Email provided is not valid. Please fix and try
+  again.", where the email was sent. A `senderType` other than
+  `CurrentUser`, `DefaultWorkflowUser` or `OrgWideEmailAddress` faults with
+  "Invalid sender type". The address lookup no longer counts as a SOQL query.
+  `emailAddresses` is split at commas when the flow runs, invalid addresses
+  are skipped, and the action faults only when no recipient is left.
+- **Flows are checked at deploy as Salesforce checks them.** aer refuses a
+  Send Email action with no recipient in an active flow, an action version
+  the org does not know, an Auto-Layout element that no path from Start
+  reaches, and a matching Create Records element with invalid operations or
+  no filter, and reports one error per flow in the org's order. Draft flows
+  get the Decision label, Wait label, End and What/Who checks too. A fault
+  connector to an End element is accepted, as in an org.
+- **Custom Error elements connected to another element run it.** The flow
+  continued no further than a Custom Error, and an element reached only
+  through one was rejected as unreachable. The flow now runs the connected
+  element, so of two Custom Errors in turn the save reports the second's
+  message.
+- **`aer server` converts flows that call Apex actions or use automatic
+  screen component outputs.** A flow calling an Apex action was skipped with
+  "could not find @InvocableMethod", and a flow reading an attribute of a
+  screen component such as `flowruntime:address` (`{!property_address.city}`)
+  failed with "Variable does not exist: city".
+- **`Test.calculatePermissionSetGroup` copies every setup entity access.** A
+  group's summary permission set got only its permission sets' custom
+  permissions. It now gets their Apex class, Visualforce page and other
+  `SetupEntityAccess` rows, and loses the rows no permission set grants any
+  more.
+- **`ApexTypeImplementor` records the namespace of system interfaces.**
+  `InterfaceNamespacePrefix` was null for a class implementing `Schedulable`
+  or `Queueable`, and an interface such as `Auth.RegistrationHandler` had no
+  namespace. It is now `System`, `Auth` and so on, also for an interface
+  inherited from an abstract parent.
+- **`MetadataComponentDependency` lists type and object references.** A
+  class's rows include every class, interface and enum it names and every
+  object it names as a type, through an `SObjectType` token, or by reading a
+  custom setting or custom metadata type. Custom objects and fields are named
+  by their developer names, with the namespace in
+  `MetadataComponentNamespace` and `RefMetadataComponentNamespace`. Queries
+  apply `=`, `!=`, `IN`, `NOT IN`, `AND`, `OR`, `NOT` and `LIMIT`, where `!=`
+  returned every row and `OR` acted as `AND`, and return Salesforce's errors
+  for unsupported filters.
+- **`aer package mock` works on Windows and with more nested types.** A
+  package mocked on Windows added no methods for system interfaces such as
+  `System.Callable`, and failed to load with "Class X must implement the
+  method". A mocked class implementing or extending `Outer.Inner` whose
+  `Outer` body is hidden or lacks `Inner` gets a stub. A package file written
+  by an earlier mock with a long outer class name failed to start with
+  `STRING_TOO_LONG` on `NamespacePrefix`, and now loads.
+
 ## v1.6.31 — 2026-12-03
 
 - **More code that sfapex rejects fails to compile.** These compiled and now
