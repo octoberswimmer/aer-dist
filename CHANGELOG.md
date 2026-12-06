@@ -589,6 +589,104 @@
   long-running class more VMs while others finish, which shortens parallel
   runs.
 
+## v1.6.33 — 2026-12-06
+
+- **A flow's run-after-commit scheduled path does not run in tests.** In
+  Salesforce, a record-triggered flow's path that runs asynchronously after
+  the transaction commits never runs in an Apex test. This holds with or
+  without `Test.startTest()` and `Test.stopTest()`, and after `@TestSetup`.
+  aer ran the path at `Test.stopTest()` and after `@TestSetup`, so a test
+  that asserted the path had not run failed. Also, an update flow's
+  asynchronous path whose entry conditions use `IsChanged` never ran at all.
+  It now runs after commit in `aer exec` and `aer server`.
+- **`aer exec` saves the work of queued async jobs.** Jobs that an anonymous
+  block queued ran after the block committed, outside any transaction. A
+  job's updates and its `Completed` status were lost, and the SQLite file
+  stayed locked. Each job now runs in its own transaction. A job that fails
+  is rolled back, and its failure is recorded. When `aer exec --db` cannot
+  open the SQLite file, it now fails. Before, it printed a warning and ran
+  against an empty in-memory org, and the block's writes were discarded.
+- **Flow formulas that other formulas reference more than once keep their
+  type.** `DATETIMEVALUE` of such a Date formula returned the Date unchanged.
+  Adding 0.5 to the Date formula, or subtracting a Number formula from a
+  Date, failed to compile with "Date expressions must use Integer or Long".
+  `TEXT` of such a Number formula kept the trailing zeros of its scale.
+- **`EventBus.publish` reports `REQUIRED_FIELD_MISSING` for a blank required
+  field.** A platform event with a blank required field returned an error
+  with the status `FIELD_CUSTOM_VALIDATION_EXCEPTION`, the message "required
+  field X is missing" and an empty `getFields()`. It now returns
+  `REQUIRED_FIELD_MISSING` with "You must enter a value: Field__c" and lists
+  the field in `getFields()`, as sfapex does. When several required
+  fields are blank, the one error names only the first in describe order.
+- **Field service records get their `ParentRecordType` and work order.** A
+  `ServiceAppointment`, `WorkPlan`, `WorkStep` or `ProductRequired` had a null
+  `ParentRecordType`, so a query filtering on `ParentRecordType =
+  'WorkOrder'` found nothing. The field is now set to the object of
+  `ParentRecordId` on insert, upsert, and records a work type creates.
+- **`ServiceAppointment` fills in `EarliestStartTime` and `DueDate`.** An
+  appointment inserted without them failed with `REQUIRED_FIELD_MISSING`.
+  As in sfapex, a missing `EarliestStartTime` is now the insert time, and
+  a missing `DueDate` is the insert time plus seven days. A date that the
+  insert sets is kept, and before insert triggers still see null dates.
+- **Data capture flows and `DynamicDataCapture` are checked as in
+  Salesforce.** Every `DynamicDataCapture` insert fails with "Select a valid
+  Action Definition.". Deploying a flow of type Data Capture Flow reports
+  Salesforce's errors for an `InputField` screen component, for a missing
+  Text input variable named `parentRecordId`, `recordId` or
+  `parentObjectType`, and for a run-time API version.
+- **Quote line items get their price book entry's selling model.** With
+  Revenue Cloud, sfapex sets `QuoteLineItem.ProductSellingModelId` on
+  insert from the line's price book entry, before the before insert triggers
+  run. aer left it null, so `ProductSellingModel.SellingModelType` and
+  `PricingTermUnit` read as null. An `OrderItem`'s field stays null, as in
+  sfapex.
+- **`IndustriesPricing` and `RevenueManagement` settings are read.** With
+  `enableSalesforcePricing` true in `IndustriesPricing.settings`, a price
+  book entry naming a `ProductSellingModelId` fails with
+  `FIELD_INTEGRITY_EXCEPTION` unless a `ProductSellingModelOption` links its
+  product to that selling model. The setting is off by default, as in a new
+  org. Revenue Cloud is turned on when `enableCoreCPQ` is true in
+  `RevenueManagement.settings`, or when code references a field Revenue
+  Cloud adds to another object, such as `QuoteLineItem.ProductSellingModelId`
+  or `Quote.CalculationStatus`.
+- **`Product2.BasedOnId` is a lookup to `ProductClassification`.**
+  `getReferenceTo()` returned `Product2`. Inserting a `Product2` whose
+  `BasedOnId` is a `ProductClassification` Id failed with
+  `FIELD_INTEGRITY_EXCEPTION` "id value of incorrect type". The field exists
+  only with `--feature RevenueCloud`, which defines `ProductClassification`.
+- **`RevSalesTrxn.PlaceSalesTransactionExecutor.execute` reports why it
+  failed.** It returned `isSuccess=false` with an empty `errorResponse`
+  whatever the request held. aer runs no pricing procedures, so it now
+  behaves as an org without a default pricing procedure.
+- **Quote and order line items require a `Quantity`.** A `QuoteLineItem`
+  insert without a `Quantity` fails with `FIELD_INTEGRITY_EXCEPTION`
+  "Quantity must be a whole number.", and one with a zero `Quantity` fails
+  with "Quantity must be nonzero". A `QuoteLineItem` with neither
+  `PricebookEntryId` nor `Product2Id` fails with `REQUIRED_FIELD_MISSING`. An
+  `OrderItem` insert without a `Quantity` fails with `REQUIRED_FIELD_MISSING`,
+  and a zero `Quantity` is accepted.
+- **`Context.IndustriesContext` methods are implemented.** `queryTags`,
+  `addRecordsToContext`, `updateContextAttributes` and the other methods
+  failed with "Method recognized but not yet implemented". aer has no Context
+  Service contexts, so each method now behaves as sfapex does for an
+  unknown context. It checks its input in sfapex's order and raises the
+  same exception, such as `NoDataFoundException` naming the id or
+  `InvalidParameterValueException`, or ends the transaction where sfapex
+  does. `getContext` returns the read-only Map Salesforce returns, with
+  `isSuccess=false`. Changing that Map raises `FinalException` "Collection is
+  read-only", and serializing it to JSON returns null.
+- **Immediate and asynchronous DML on `AssetStatePeriodAttribute`.**
+  `Database.insertImmediate` failed with "DML operation INSERT not allowed on
+  AssetStatePeriodAttribute" in user mode, and `Database.deleteImmediate`
+  with "DML operation DELETE not allowed" in every mode. They now behave as
+  in sfapex.
+- **`AssetStatePeriod` and `AssetStatePeriodAttribute` are read-only in user
+  mode.** Every user, administrators included, can only read them, unless
+  the user holds Access Lifecycle-Managed Assets (`CalmSobjectAccessUser`).
+  User mode DML by a user with Modify All Data was allowed. A
+  `FieldPermissions` row naming `AssetStatePeriodAttribute` or a field of
+  `AssetStatePeriod` is rejected, as in sfapex.
+
 ## v1.6.32 — 2026-12-05
 
 - **`aer server` serves more of the SOAP, REST and Tooling APIs.** The SOAP
