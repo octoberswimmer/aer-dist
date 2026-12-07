@@ -589,6 +589,57 @@
   long-running class more VMs while others finish, which shortens parallel
   runs.
 
+## v1.6.34 — 2026-12-07
+
+- **User-mode DML applies record sharing in `without sharing` classes.**
+  sfapex applies record sharing to user-mode DML as it does to a
+  user-mode query, whatever the class's sharing declaration. In a `without
+  sharing` class, aer let user-mode DML update, delete, undelete, reassign,
+  lock or add a file version to any record. It now checks the running user's
+  access to the record. A trigger the DML fires keeps its own sharing
+  context. DML that names no access mode in an API 67.0 class is user mode,
+  and the same checks apply to it.
+- **Adding a version to a file checks the user's access to the file.**
+  Inserting a `ContentVersion` with the `ContentDocumentId` of an existing
+  file added a version for any user who could see the file. As in
+  sfapex, under enforced sharing only the owner, a user with a
+  Collaborator or Inferred `ContentDocumentLink` naming them, or a user with
+  an Inferred link to a record they can edit can add a version. A viewer gets
+  `INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY` with the "level of access"
+  message, and a user who cannot see the file gets "insufficient access
+  rights on cross-reference id".
+- **A `ContentDocumentLink` to a record cannot have `ShareType` C.** An
+  insert fails with "Invalid sharing type C", and an update to C fails with
+  "The sharing type cannot be updated because updates are not currently
+  supported for the linked Entity type.", both on `ShareType`. Updates
+  between V and I are still saved.
+- **The user who deleted a record can undelete it.** A deleted record's
+  `LastModifiedById` and `LastModifiedDate` are now set to the user who
+  deleted it and the time of the delete, and that user may undelete the
+  record whatever their access to it, as in sfapex.
+- **`aer test` uses less memory.**
+- **aer uses less memory in the browser.** Safari on iPhone closes a page
+  that uses more than about 1.5 GB, and a page that loaded the js/wasm build
+  was closed while aer started. The build is now about 200 MB in place of
+  363 MB, so the browser holds less compiled code, and each anonymous Apex
+  run no longer adds about 40 MB.
+- **A browser page that runs both tests and anonymous Apex starts faster.**
+  On a first visit, the page prepared one database for anonymous Apex and a
+  larger one for test runs. Both now use one database.
+- **The js/wasm build can deliver its output as typed events.** A test run,
+  anonymous Apex, check or debug request that includes `"events": 1` (and,
+  optionally, a `requestId`) receives each piece of output through
+  `aerEmitEvent` as a JSON object with a type, a severity, the request id
+  and, where they apply, a code, the test, the source location, structured
+  data and the text. The types are grouped into `apex`, `test`, `progress`,
+  `project`, `runtime` and `license` (for example `test.result`,
+  `apex.debug`, `runtime.notice`), so a page can show `System.debug` output
+  without matching text to leave out progress lines and notices. Responses
+  carry `errorInfo` with the codes `tests-failed`, `license-limit`, `busy`,
+  `invalid-request` and `failed`, and a second request with events sent while
+  one runs is answered with `busy`. `aerCapabilities` reports the event
+  version. A request without `events` produces the same output as before.
+
 ## v1.6.33 — 2026-12-06
 
 - **A flow's run-after-commit scheduled path does not run in tests.** In
