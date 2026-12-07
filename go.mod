@@ -64,11 +64,11 @@ require (
 	github.com/octoberswimmer/apexfmt v0.71.0 // indirect
 	github.com/octoberswimmer/digger v0.39.0 // indirect
 	github.com/octoberswimmer/libc v1.67.7-octoberswimmer.10 // indirect
-	github.com/octoberswimmer/memory v1.11.0-octoberswimmer.12 // indirect
+	github.com/octoberswimmer/memory v1.11.0-octoberswimmer.15 // indirect
 	github.com/octoberswimmer/regexp2 v1.11.5-octoberswimmer.4 // indirect
 	github.com/octoberswimmer/sformula v0.22.0 // indirect
 	github.com/octoberswimmer/skyfire v0.7.0 // indirect
-	github.com/octoberswimmer/sqlite v1.46.1-octoberswimmer.15 // indirect
+	github.com/octoberswimmer/sqlite v1.46.1-octoberswimmer.16 // indirect
 	github.com/opencontainers/go-digest v1.0.0 // indirect
 	github.com/opencontainers/image-spec v1.1.1 // indirect
 	github.com/otiai10/copy v1.6.0 // indirect
