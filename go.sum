@@ -725,8 +725,8 @@ github.com/ncruces/go-strftime v1.0.0/go.mod h1:Fwc5htZGVVkseilnfgOVb9mKy6w1naJm
 github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e/go.mod h1:zD1mROLANZcx1PVRCS0qkT7pwLkGfwJo4zjcN/Tysno=
 github.com/nxadm/tail v1.4.4 h1:DQuhQpB1tVlglWS2hLQ5OV6B5r8aGxSrPc5Qo6uTN78=
 github.com/nxadm/tail v1.4.4/go.mod h1:kenIhsEOeOJmVchQTgglprH7qJGnHDVpk1VPCcaMI8A=
-github.com/octoberswimmer/aer v1.6.34 h1:VihPAqTw5nq8Y563un2ljXsnstlj+mI6zgiB7UHg+8Y=
-github.com/octoberswimmer/aer v1.6.34/go.mod h1:oCmIT/m22mqzuM26KSnoPsHNiPNCSKtBBqLlp63ht18=
+github.com/octoberswimmer/aer v1.6.35 h1:We7T/57w/e/2uIzf29CBQBWBWxbNYVqyWZvMruch7Og=
+github.com/octoberswimmer/aer v1.6.35/go.mod h1:++rYAQhvyWA0eSIrReCgBUEt/cpI7T6v2pyyHw+85nw=
 github.com/octoberswimmer/antlr/v4 v4.13.1-octoberswimmer.4 h1:QOg25NtMdmOzoSZSCD6nknsM5puPqF1TnpJkBGLYI9g=
 github.com/octoberswimmer/antlr/v4 v4.13.1-octoberswimmer.4/go.mod h1:pHLfGz+l3a2OKxb2g1xTnLaOE4NvC9rX7AfzTCOyUVM=
 github.com/octoberswimmer/apexfmt v0.71.0 h1:PGuimcB3Ngwpfom9wodjK4ozS9mQ5UStPOFtXesVPVg=
@@ -745,8 +745,8 @@ github.com/octoberswimmer/sformula v0.22.0 h1:jNtEzbeu/d0ZpnzmjASmZM41nRSQ5Gf8/3
 github.com/octoberswimmer/sformula v0.22.0/go.mod h1:jj/jQdckA8mXgz9vOT8B1vfF5Jf9MrPuSQVAjLUr8Yo=
 github.com/octoberswimmer/skyfire v0.7.0 h1:Dw9d5BHqDjKi5ffPlU2PgjIQAIrhJiAsZcivoGlmeXU=
 github.com/octoberswimmer/skyfire v0.7.0/go.mod h1:BTuqcnV0bbGxl1DjKVtiLiY9nZAVYPDsAmHcSGysrjk=
-github.com/octoberswimmer/sqlite v1.46.1-octoberswimmer.16 h1:em0E+bTE6nLPfRSk+AkZhJXX1+5SQo/owicUMcnEP40=
-github.com/octoberswimmer/sqlite v1.46.1-octoberswimmer.16/go.mod h1:l4M6oHcEd99dE7CghmpN0LhGpPsLE6vRPviXz+BiByE=
+github.com/octoberswimmer/sqlite v1.46.1-octoberswimmer.17 h1:OpSkp65/4N9Nlai1LNXDqmdAF9CVulOfrUeoB0CqFSI=
+github.com/octoberswimmer/sqlite v1.46.1-octoberswimmer.17/go.mod h1:l4M6oHcEd99dE7CghmpN0LhGpPsLE6vRPviXz+BiByE=
 github.com/onsi/ginkgo v1.13.0 h1:M76yO2HkZASFjXL0HSoZJ1AYEmQxNJmY41Jx1zNUq1Y=
 github.com/onsi/ginkgo v1.13.0/go.mod h1:+REjRxOmWfHCjfv9TTWB1jD1Frx4XydAD3zm1lskyM0=
 github.com/onsi/gomega v1.36.2 h1:koNYke6TVk6ZmnyHrCXba/T/MoLBXFjeC1PtvYgw0A8=
