@@ -589,6 +589,12 @@
   long-running class more VMs while others finish, which shortens parallel
   runs.
 
+## v1.6.35 — 2026-12-07
+
+- **No changes to aer's behavior.** This release corrects how aer's SQLite
+  library passes memory addresses between Go and SQLite. Release builds were
+  not affected.
+
 ## v1.6.34 — 2026-12-07
 
 - **User-mode DML applies record sharing in `without sharing` classes.**
