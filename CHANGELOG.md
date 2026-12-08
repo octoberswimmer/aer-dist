@@ -305,6 +305,18 @@
   `table` or with text whose color is `transparent`, fails with Salesforce's
   message, "PDF generation failed. Check the page markup is valid." The same
   page produces the same PDF bytes on every run.
+- **PDFs use the fonts of `@font-face` rules.** A page rendered by
+  `renderAs="pdf"`, `getContentAsPDF()`, `Blob.toPdf()` or the PDF attachment
+  of a Visualforce email template loads the TrueType or OpenType font an
+  `@font-face` rule's `src` names: a `data:font/ttf` or `data:font/otf` URL, a
+  static resource (`/resource/Name?font.ttf`, or a file inside a zipped
+  resource), or a Salesforce File
+  (`/sfc/servlet.shepherd/version/download/<ContentVersion Id>` or
+  `/sfc/servlet.shepherd/document/download/<ContentDocument Id>`), by a
+  relative URL or one on the org's domain. As in Salesforce, a `src` entry
+  with `format()` is never fetched, a fetched file is read as a font only when
+  its URL, query string included, ends in `.ttf` or `.otf`, and a
+  `ContentVersion` inserted in the running transaction cannot be fetched.
 - **`aer test` and `aer server` run flow tests.** Flow tests
   (`flowtests/*.flowtest-meta.xml`) of record-triggered flows that take their
   data from an Apex class were ignored. They now run with the Apex tests of
@@ -587,7 +599,18 @@
   each test method takes and starts the classes expected to take longest
   first, instead of the classes with the most test methods, and gives a
   long-running class more VMs while others finish, which shortens parallel
-  runs.
+  runs. While two or more classes run, at least one in four of them is the
+  shortest class not yet started, so results are reported from the first
+  seconds of a run.
+- **A destructive deployment to `aer server` applies to every request.**
+  After a deployment whose destructive changes removed an object, a field, a
+  custom metadata record or a workflow rule, some requests still used the
+  schema from before the deployment, and a query of a deleted object could
+  return its rows. Every request now uses the schema without the removed
+  components.
+- **Apex runs with less CPU time.** aer no longer recomputes names, method
+  signatures, overload choices and relationship lookups on every method call,
+  query and statement.
 
 ## v1.6.36 — 2026-12-08
 
