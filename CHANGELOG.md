@@ -589,6 +589,72 @@
   long-running class more VMs while others finish, which shortens parallel
   runs.
 
+## v1.6.36 — 2026-12-08
+
+- **Field labels, help text and custom labels are translated into the
+  running user's language.** aer translated only picklist values, so
+  `DescribeFieldResult.getLabel()` and `getInlineHelpText()` returned the
+  master text to every user. They now return the `<label>` and `<help>` of a
+  field translation, from decomposed source or from an `objectTranslation`
+  file, for a user whose `LanguageLocaleKey` is the translation's language. A
+  subscriber's translation takes precedence over one a package ships. Custom
+  labels read through `Label.Name`, `System.Label.Name`, `Label.ns.Name`, the
+  `$Label` global and `{!$Label.Name}` in a Visualforce page also return the
+  translation, where before only `Label.get()` did. When the running user
+  changes their own `LanguageLocaleKey`, labels keep the language the user
+  started with until a new `System.runAs` block, as in sfapex.
+- **A method can be declared `public protected`.** aer rejected a
+  declaration that combined `protected` with another access modifier with
+  "Declarations can only have one scope", while sfapex compiles it. Only
+  `global`, `public`, `private` and `webService` count as scopes, so
+  `public webService` is still an error. A declaration with two access
+  modifiers has the access of the first of `global`, `public`, `protected`
+  and `private` it carries, in whatever order they are written, so a
+  `private protected` member is reachable from a subclass and an inner class
+  and not from an unrelated class.
+- **A class named after a standard object can be constructed with its own
+  constructor.** A top-level class such as `Invoice` hides the object of
+  that name, but `new Invoice('INV-1001', 249.99)` failed to compile with
+  "Type requires name=value pair construction: Invoice". aer now uses the
+  class's constructor; `Schema.Invoice` still names the object and still
+  requires name=value pairs.
+- **A String with the shape of an Id is `instanceof Id`.** aer returned true
+  only when the value's key prefix belonged to a known object, so a value
+  such as `'000000000000000001'` was not an Id. As in sfapex, a key prefix that
+  names no object, or an 18-character value whose last three characters are not
+  its checksum, is now an Id.
+- **Fields assigned on `Database.LeadConvert` are read by its getters and by
+  `Database.convertLead`.** A value assigned directly to a field
+  (`lc.convertedStatus = 'Closed - Converted'`) was stored apart from the one
+  the setter writes, so the getter returned null and `convertLead` failed
+  with "convertedStatus is required". Fields and accessors now read and write
+  the same value.
+- **An `InstallContext` kept after `Test.testInstall` returns still works.**
+  A handler that stored the context in a static, or passed it to a batch it
+  started, failed with "method not found: InstallContext.installerID" when it
+  called the context later, for example in the batch's `finish()` at
+  `Test.stopTest`. The context's methods now remain callable, and
+  `organizationId()` returns the same Id as `UserInfo.getOrganizationId()`.
+- **`Contact.Gender` exists only in orgs with Life Sciences Cloud or Health
+  Cloud.** Every org had the standard `Gender` picklist on Contact, so code
+  that looks for a `gender` key in Contact's field map and otherwise uses a
+  custom `Gender__c` field found the standard field. `GenderIdentity` and
+  `Pronouns` on Contact and Lead are now hidden from describe, SOQL and the
+  compiler in classes saved before API 57.0, as in sfapex.
+- **An edited DataWeave script runs its new version.** A script redeployed to
+  `aer server`, or edited while `aer test --watch` runs, kept running the
+  first version loaded.
+- **`LxScheduler` mocks and `Auth` session state no longer carry from one
+  test to the next.** `LxScheduler.SchedulerResources` mocks, `Auth` access
+  tokens, trust grants and the session level set in one test were seen by
+  later tests and by tests running in parallel. Each test now starts without
+  them. A change to an `Auth.AuthConfiguration` returned by one call no
+  longer appears in the instance a later call returns.
+- **Live callouts work in the browser build.** Every live callout from the
+  js/wasm build failed with "dial tcp: lookup <host>", including callouts to
+  an endpoint a Remote Site Setting allows. Callouts are now sent through the
+  browser's Fetch API, and the browser follows redirects itself.
+
 ## v1.6.35 — 2026-12-07
 
 - **No changes to aer's behavior.** This release corrects how aer's SQLite
