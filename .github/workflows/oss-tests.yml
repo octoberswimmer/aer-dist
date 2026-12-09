@@ -8,7 +8,7 @@ on:
       - main
 
 env:
-  AER_VERSION: v1.6.36
+  AER_VERSION: v1.6.37
 
 jobs:
   dlrs:
