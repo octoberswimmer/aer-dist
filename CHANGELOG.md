@@ -612,6 +612,30 @@
   signatures, overload choices and relationship lookups on every method call,
   query and statement.
 
+## v1.6.39 — 2026-12-09
+
+- **A picklist value saved outside the value set keeps its first casing.** A
+  value saved to an unrestricted picklist that its value set does not list was
+  stored as written, so after one Account saved Industry `'Repro Value'`, a
+  second Account saving `'REPRO VALUE'` read back `'REPRO VALUE'`. As in
+  Salesforce, a field keeps one casing per value, compared ignoring case: the
+  second Account, and its before-insert trigger, read `'Repro Value'`. A
+  rolled back save does not set the casing, and the casing remains after the
+  record that set it is deleted.
+- **A deploy to `aer server` renames picklist values on existing records.**
+  A deploy that changed the casing of a picklist value replaced the value set
+  and left records holding the old casing. Records now take the casing the
+  deploy lists, including each selection of a multi-select picklist, and
+  their `SystemModstamp` changes while `LastModifiedDate` does not, as in
+  Salesforce. A value the deploy leaves out is removed from the value set, and
+  a later save of it in another case takes the casing it had before.
+- **`String.toLowerCase(locale)` and `String.toUpperCase(locale)` are
+  supported.** A call passing a locale failed to compile with "Method does not
+  exist or incorrect signature".
+- **`HttpRequest.getEndpoint()` and `HttpResponse.getStatus()` return null
+  when unset.** They returned an empty string for a request whose endpoint,
+  or a response whose status, was never set.
+
 ## v1.6.38 — 2026-12-09
 
 - **`aer license register` prompts for the license key.** The command
