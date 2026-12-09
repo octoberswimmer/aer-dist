@@ -612,6 +612,25 @@
   signatures, overload choices and relationship lookups on every method call,
   query and statement.
 
+## v1.6.37 — 2026-12-09
+
+- **An empty custom label translation reads the label's master value.** A
+  retrieved translation file writes an untranslated label as
+  `<label><!-- master text --></label>`. aer stored that as an empty
+  translation, so `System.Label.Name`, `Label.Name`, `$Label` and
+  `{!$Label.Name}` returned `''` to a user of that language. As in sfapex, a
+  translation that is empty, holds only a comment or holds only whitespace is
+  ignored, and the master value is returned. This also applies to packages
+  built with an earlier aer.
+- **`$Label.Name` in a flow, formula or workflow rule resolves in a
+  namespace.** In source loaded into a namespace, `$Label.Name` with a bare
+  label name returned `''`. It now finds the label in the executing namespace,
+  as `Label.Name` in Apex does.
+- **A converted lead's `ConvertedDate` is the date in GMT.** aer used the date
+  in the time zone of the machine running it, so a run in a zone a day ahead
+  of or behind GMT stored a different date than Salesforce does. The date no
+  longer depends on that time zone, the organization's or the running user's.
+
 ## v1.6.36 — 2026-12-08
 
 - **Field labels, help text and custom labels are translated into the
