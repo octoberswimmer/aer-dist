@@ -612,6 +612,24 @@
   signatures, overload choices and relationship lookups on every method call,
   query and statement.
 
+## v1.6.38 — 2026-12-09
+
+- **`aer license register` prompts for the license key.** The command
+  required the key as an argument, so it appeared in the process list and the
+  shell history. Run without an argument, it now prompts for the key at a
+  terminal without echoing it, or reads the first line of standard input when
+  that is not a terminal. A key that fails to register prints only the error,
+  not the command's usage.
+- **Runs that keep test databases on disk reuse the resolved program.** When
+  `aer test` kept its test databases on disk, it did not cache the resolved
+  program, so every later run, and every `--cluster` worker, resolved the
+  program again before running tests.
+- **`aer test --cluster` workers use less memory, and their messages name
+  the node.** A worker held two copies of the schema while it ran tests; it
+  now holds one. A worker's messages, such as a notice that it moved its test
+  databases to disk, were printed without the node's name and read as the
+  coordinator's. Each line now starts with the node's name.
+
 ## v1.6.37 — 2026-12-09
 
 - **An empty custom label translation reads the label's master value.** A
