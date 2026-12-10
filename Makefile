@@ -18,12 +18,12 @@ LICENSES := LICENSE third-party-licenses.txt
 VERSIONED_ZIPS := $(addsuffix _$(VERSION).zip,$(basename $(ALL))) $(WASM_ZIP) $(WASI_WASM_ZIP)
 RELEASE_ASSETS := $(VERSIONED_ZIPS) SHA256SUMS-$(VERSION)
 
-# Every go command in this Makefile runs the toolchain named here: Go 1.27.4
+# Every go command in this Makefile runs the toolchain named here: Go 1.27.5
 # with the fix for golang/go issue 83693 (CL 870122), which makes the linker
 # omit runtime.findfunctab on wasm. That table is 32 MB of aer.wasm. The go
 # command runs the binary of this name on PATH and fails when there is none.
 # Remove the line when aer builds with a Go release that contains the fix.
-export GOTOOLCHAIN := go1.27.4-octoberswimmer.1
+export GOTOOLCHAIN := go1.27.5-octoberswimmer.1
 
 GO_BUILD_FLAGS := -trimpath
 # RELEASE_DATE is the commit time of the release, in UTC. aer compares it with
