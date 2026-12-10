@@ -285,14 +285,17 @@
   cannot be loaded out of its facts. The tip printed with such an error
   suggests `--skip-errors` only for a command that accepts it, so
   `aer check` and `aer package create` no longer suggest it.
-- **`aer test --exclude-path` leaves part of the source out of a run.** It
-  is the reverse of `--path`, for source that cannot be loaded with the rest,
-  such as test classes named like standard objects. A value is a path, which
-  must exist, or a glob (`force-app/**/legacy`); a glob that matches a
-  directory leaves out everything below it. Relative values are taken from
-  the working directory, or, in `.aerrc`, from the file's directory, and
-  `.aerrc` values are kept alongside the command line's. The flag cannot be
-  combined with `--debug`.
+- **`--exclude-path` leaves part of the source out of a run.** `aer test`,
+  `aer exec`, `aer server`, `aer deduce` and `aer package create` take it.
+  It is the reverse of `aer test --path`, for source that cannot be loaded
+  with the rest, such as test classes named like standard objects. A value is
+  a path, which must exist, or a glob (`force-app/**/legacy`); a glob that
+  matches a directory leaves out everything below it. Relative values are
+  taken from the working directory, or, in `.aerrc`, from the file's
+  directory, and `.aerrc` values are kept alongside the command line's.
+  `aer server --watch` does not watch or reload the excluded files, and an
+  `aer server --cluster` run does not send them to its nodes. The flag also
+  applies with `aer test --debug` and `aer exec --debug`.
 - **aer renders PDFs itself, without `ufo`.** A page with `renderAs="pdf"`,
   `getContentAsPDF()` and `Blob.toPdf` no longer need the separate `ufo`
   program, and `AER_UFO_PATH` is no longer read. The output follows
@@ -342,6 +345,35 @@
   a Boolean compares the element's value as the org does: a Create Records
   element that ran equals neither `true` nor `false`, an action that ran is
   `true`, and an element that did not run equals neither.
+- **`aer server` keeps the versions of each flow.** A deployed flow whose
+  metadata differs from its latest version becomes a new version, a Draft
+  deployed over a latest Draft keeps its version number, and deploying an
+  Active version makes the other versions Obsolete. Deployments accept
+  `<Flow>-<number>` members, `FlowDefinition` files, destructive changes that
+  name a version, and `destructiveChangesPre.xml` and
+  `destructiveChangesPost.xml`. The Tooling API objects `Flow` and
+  `FlowDefinition` can be queried and described, a PATCH of a
+  `FlowDefinition`'s `Metadata.activeVersionNumber` activates or deactivates
+  a version, and a version other than the Active one can be deleted. As in an
+  org, a Draft that cannot be activated, such as one that assigns a value of
+  the wrong type or has nothing connected to its start, is stored as an
+  `InvalidDraft`: activating it fails with the org's messages, and deploying
+  it as Active fails. The tests of a flow with no Active version run on its
+  latest version, a flow test runs only on the versions its
+  `flowTestFlowVersions` lists, and each run records a `FlowTestResult` row
+  per test and version. `sf apex mutation flow run` from the
+  apex-mutation-testing plugin works against `aer server`.
+- **`aer server` answers Test Discovery and Metadata API retrieve
+  requests.** `GET tooling/tests` lists the Apex and flow tests, in pages of
+  1 to 10,000 classes (1,000 when `pageSize` is not given), with the next page
+  in `nextRecordsUrl`. The SOAP calls `retrieve` and `checkRetrieveStatus`
+  return the components of every metadata type the server loaded from source
+  or a deployment added, and leave out the components a deployment deleted.
+  Each file is written as an org's retrieve writes it, with the elements in
+  the Metadata API's order and the defaults an org adds for omitted
+  elements. `readMetadata` reads flows and flow tests, and `cancelDeploy` is
+  accepted. A deployment whose `package.xml` names a layout or another
+  component the zip file does not hold now fails.
 - **`aer deduce` describes where code runs and what values it holds.** New
   facts describe the SOQL queries, DML statements, method calls, property
   accesses, operators and loops in each method: their locations, the code
@@ -611,6 +643,15 @@
 - **Apex runs with less CPU time.** aer no longer recomputes names, method
   signatures, overload choices and relationship lookups on every method call,
   query and statement.
+- **Invalid `@AuraEnabled` fields and circular class hierarchies fail to
+  compile.** A static `@AuraEnabled` field, or one whose type Lightning
+  cannot pass, such as `Set<String>`, compiled. As in Salesforce, they now
+  fail with "AuraEnabled fields cannot be static" and "AuraEnabled fields do
+  not support type of Set<String>". A class whose superclasses include itself
+  fails with "Circular definition".
+- **A failed deployment to `aer server` keeps the org's triggers.** After a
+  deployment failed and was rolled back, some triggers that were loaded
+  before the deployment no longer ran.
 
 ## v1.6.40 — 2026-12-10
 
