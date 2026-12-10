@@ -612,6 +612,55 @@
   signatures, overload choices and relationship lookups on every method call,
   query and statement.
 
+## v1.6.40 — 2026-12-10
+
+- **`SObject.put` rejects an instance of an Apex class.** Putting an object
+  of a user-defined class into a field such as a Currency field stored the
+  object, and a later read of the field handed it to code expecting a
+  Decimal. As in sfapex, the call now throws `SObjectException`
+  ("Illegal assignment from Amount to Decimal").
+- **Constructors taking an `Iterator<SObject>` accept `iterator()` results.**
+  Passing `records.iterator()` from an `Iterable<SObject>`, `List<SObject>`
+  or `Set<SObject>` to a constructor that takes an `Iterator<SObject>` failed
+  with "no matching constructor found". Constructor arguments that are
+  fields are now matched by the field's declared type, and conditional
+  expressions by the type both branches convert to, so an
+  `Iterator<SObject>` field holding the iterator of a `List<Account>` also
+  matches.
+- **Flows can use version 3.0.1 of the Send Email action, and the action
+  sends to its CC addresses.** A source directory with active flows using
+  `emailSimple` version 3.0.1 failed to load with "We can't find the
+  emailSimple action". The action's `ccAddresses` input was ignored by both
+  record-triggered flows and `Flow.Interview`; the email now carries those
+  addresses, skipping invalid ones as the recipient lists do.
+- **A flow's Create Records element can upsert by record Id.** Flow Builder
+  saves the "Record ID" upsert option without naming a match field, and aer
+  rejected such an element, so loading the workspace failed, or with
+  `--skip-errors` the flow and every class referencing it were dropped. The
+  element now matches records on Id: a record without an Id is inserted, and
+  a record with the Id of an existing record updates it.
+- **`aer test --watch` reruns faster after an Apex edit.** A rerun parsed and
+  converted every flow, regenerated External Service classes, and processed
+  every class again even when only one class changed. Results whose inputs
+  have not changed are now reused.
+- **Deploys to `aer server`, and `aer server --watch`, apply more metadata
+  edits.** Duplicate rules were read only at startup and matching rules were
+  not loaded at all; both now load and change with a deploy. Territories and
+  territory assignment rules deploy without their territory model and update
+  the stored rows. Deploys of External Service registrations, escalation and
+  auto-response rules, navigation menus and Slack apps, which were rejected
+  or ignored, are applied, and `aer server` and `aer exec` load Slack apps
+  and views. Redeployed record types, apps, custom permissions, permission
+  sets, permission set groups, standard value sets, labels, Visualforce
+  component API versions and static resource cache control take effect. The
+  watcher recognizes about 30 more metadata file types and deploys a changed
+  file together with its `-meta.xml` file. A Territory2 or Slack file that
+  fails to parse now fails the load instead of being skipped.
+- **`aer test --cluster` workers and `aer server` cluster agents use less
+  memory while loading the program.** A worker held the program file, a copy
+  of it, and the decoded program in memory together until it finished
+  loading; it now releases each encoded part once it is decoded.
+
 ## v1.6.39 — 2026-12-09
 
 - **A picklist value saved outside the value set keeps its first casing.** A
