@@ -653,6 +653,137 @@
   deployment failed and was rolled back, some triggers that were loaded
   before the deployment no longer ran.
 
+## v1.6.41 — 2026-12-12
+
+- **A Datetime field keeps the Buddhist era of a value assigned to it.** A
+  Datetime that a th_TH user constructs carries the Buddhist era, but
+  assigning it to a DateTime field of a record, in the constructor, by
+  assignment or with `put()`, dropped the era, so `yearGmt()` of the field
+  read 543 years less than in sfapex. Code that rebuilt the value with
+  `Datetime.newInstanceGmt` got an instant 543 years early.
+- **Flow collections that are not inputs start out null.** A record-triggered
+  flow gave every collection variable an empty list, so an Is Null decision
+  guarding an action was false and the action ran. As in Salesforce, such a
+  collection is now null until the flow assigns it, and a Create Records
+  element on a null collection (including one a Get Records element that
+  matched nothing left null) creates nothing and continues on its normal
+  connector instead of failing the save with a `NullPointerException`.
+- **Flow assignments support the Remove operators.** Remove All, Remove
+  Uncommon and the other Remove operators were turned into plain assignments
+  or into calls lists do not have, and `Flow.Interview` ignored them. All six
+  now work as in Salesforce, matching elements as `List.contains()` does and
+  raising Salesforce's errors for a position past the end, of 0, negative or
+  null. Add At Start also works in flows that previously treated it as a
+  plain assignment.
+- **A flow's Add of a record variable to a collection adds a copy.** A loop
+  that set fields on one record variable and added it on each iteration
+  collected the same record several times; each Add now appends a copy of the
+  record as it was at that point.
+- **Flows read custom metadata through `$CustomMetadata`.**
+  `$CustomMetadata.Type__mdt.Record.Field__c` references in flows now read the
+  record's field, resolving the type and field in the flow's namespace.
+- **More standard flow actions are supported.** Flows using these actions
+  failed to load and now run in record-triggered flows and `Flow.Interview`:
+  - `sendConversationMessages`, which checks its inputs in the order
+    Salesforce reports their errors. From Apex, `Invocable.Action` fails every
+    invocation with `UNKNOWN_EXCEPTION`, as in Salesforce.
+  - Slack `sendNotification`, which checks `recipientIds` before `recordId`
+    and reports "Missing required input parameter", "Missing parameter",
+    "Invalid parameter value" and "bad id" as Salesforce does; a
+    record-triggered save fails with `REQUIRED_FIELD_MISSING`,
+    `INVALID_FIELD` or `MALFORMED_ID`.
+  - `createOrderSummary`, which creates the OrderSummary of an activated
+    order like `ConnectApi.OrderSummaryCreation.createOrderSummary`, and also
+    runs in a test without `SeeAllData`.
+  - `requestApproval`, which starts the named flow approval process with the
+    action's inputs. The process's `recordId` and submitter inputs are now
+    read when they hold an Id, so an ApprovalSubmission started with
+    `$Record.Id` has its related record.
+  - `runDecisionMatrix` and `decisionTableAction`, also from
+    `Invocable.Action.createCustomAction` (`runDecisionMatrix` from API 55.0).
+- **Invocable methods that return primitives or records can be mapped in
+  flows.** Flow Builder names the single output of such a method `output`. aer
+  rejected an `outputParameters` mapping of it and `Flow.Interview` assigned
+  nothing; the returned element is now assigned to the mapped variable.
+- **Decision matrices and decision tables.** `decisionMatrixDefinitions`,
+  `decisionTables` and `decisionTableDatasetLinks` metadata now load, and the
+  CalculationMatrix, CalculationMatrixVersion, CalculationMatrixColumn,
+  CalculationMatrixRow, DecisionMatrixDefinition and
+  DecisionMatrixDefinitionVersion objects are available, with the save rules
+  Salesforce enforces.
+- **Sharing sets grant record access.** `sharingSets` metadata now loads. For
+  the users of a set's profiles, with sharing and user-mode queries,
+  `UserRecordAccess` and DML access checks include the records each access
+  mapping grants, through an Id, a lookup or a path of lookups on the object,
+  matched to the user's Account, Contact, a lookup of either, or their
+  Manager. A mapping naming an object or lookup the schema lacks is an error.
+- **Conversation message definitions and messaging channels load.**
+  `conversationMessageDefinitions` and `messagingChannels` metadata now load,
+  and a conversation message definition enables MessagingSession. Each channel
+  is a MessagingChannel row a test sees without `SeeAllData`. AiAgent and
+  BotDefinition are available, and `SessionHandlerId` references them, Group
+  and User.
+- **Only a site's guest user is rejected as a record owner.** aer rejected
+  every user of type Guest with "Guest users cannot be record owners".
+  Salesforce rejects only the user a site names as its guest user, so a user
+  a test inserts on a site's guest profile can now own an Account or a
+  WebCart.
+- **Updating a business account rejects person account fields.** An update
+  of a business account that set a `Person*` or `__pc` field to a new value
+  was saved. It now fails with `INVALID_FIELD_FOR_INSERT_UPDATE`, reporting
+  `__pc` fields as "Account: bad field names on insert/update call:" and
+  standard person fields alone as "Business Account may not use Person
+  Account field".
+- **Authorization form consents and texts require their content.** An
+  AuthorizationFormConsent naming neither an authorization form text nor an
+  information authorization request form, and an AuthorizationFormText with
+  no content document, full form URL, summary text or detail text, now fail
+  on insert and update with `FIELD_CUSTOM_VALIDATION_EXCEPTION`, as in
+  Salesforce. AuthorizationFormText gains `DetailAuthorizationFormText`.
+  `InfoAuthorizationRequest.SourceRecordId` and
+  `AuthFormRequestRecord.RelatedRecordId` accept every custom object and the
+  additional standard objects a Health Cloud org lists, and `ConsenterId`
+  accepts an Applicant.
+- **Health Cloud lookup and name corrections.** `AllergyIntolerance.Name` is
+  an auto number, so an insert without a Name no longer fails.
+  `CarePerformer.ParentRecordId`, `ClinicalServiceRequestDetail.DetailRecordId`
+  and `PatientMedicationDosage.ParentRecordId` accept every object a Health
+  Cloud org lists, `ClinicalServiceRequestDetail.DetailCodeId` accepts a
+  CodeSetBundle, and the coded and unit lookups of PatientMedicationDosage
+  reference CodeSetBundle and UnitOfMeasure. Inserts that failed with
+  `FIELD_INTEGRITY_EXCEPTION` "id value of incorrect type" now succeed.
+  AssessmentEnvelope is available.
+- **`Site.isValidUsername` returns false for names that are not usernames.**
+  It returned true for every argument; it now returns true only for a value in
+  the form of a User's Username, so the test class Salesforce generates for
+  the Lightning forgot password template passes.
+- **`Auth.AuthConfiguration` reports username and password login as
+  enabled.** `getUsernamePasswordEnabled()` returned false for a configuration
+  built from a null network Id or a site URL, so the test class Salesforce
+  generates for an Experience Cloud login template failed.
+- **`aer server` deploys report component counts and accept REST deploys.**
+  `checkDeployStatus` now reports `numberComponentsDeployed`,
+  `numberComponentErrors` and `numberComponentsTotal`, so
+  `sf project deploy start --json` no longer reports 0 deployed components.
+  A deployed layout is named by its Metadata API name, so `sf` no longer
+  warns that it is missing from the project or counts it twice, and a
+  `package.xml` listing layouts no longer produces failed "not supported"
+  components. The REST `deployRequest` endpoint accepts the multipart upload
+  `sf` sends with REST deploys turned on and returns the REST Metadata API's
+  response. A deploy carrying only conversation message definitions,
+  decision matrices, decision tables or sharing sets is no longer ignored.
+  With `--username`, `/services/oauth2/userinfo` for the
+  `--seed-session-token` session reports that username.
+- **A workspace image built with `--no-flow-conversion` is not reused by runs
+  that convert flows.** Such a run restored the image and had no converted
+  flows.
+- **`aer license register` checks its input before contacting the portal.**
+  A registration key that does not decode, is not signed, or is expired, and
+  an email with a display name, are reported without contacting the portal,
+  and a key that does not decode is reported as "not an aer license key",
+  "not an aer registration key" or "not an aer license or registration key".
+  Ctrl-C at the key prompt now restores terminal echo.
+
 ## v1.6.40 — 2026-12-10
 
 - **`SObject.put` rejects an instance of an Apex class.** Putting an object
