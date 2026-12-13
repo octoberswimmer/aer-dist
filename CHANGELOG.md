@@ -653,6 +653,16 @@
   deployment failed and was rolled back, some triggers that were loaded
   before the deployment no longer ran.
 
+## v1.6.42 — 2026-12-12
+
+- **`SObject.put()` with a null field raises a catchable
+  `NullPointerException`.** Passing a null String or a null `SObjectField` to
+  `put()`, such as the result of `fields.getMap().get()` for a name the object
+  does not have, failed with an error Apex could not catch, so a
+  `catch (Exception e)` around the call never ran. As in sfapex, `put()`
+  now raises `System.NullPointerException` with the message "Argument cannot
+  be null.", as `get()` already did.
+
 ## v1.6.41 — 2026-12-12
 
 - **A Datetime field keeps the Buddhist era of a value assigned to it.** A
