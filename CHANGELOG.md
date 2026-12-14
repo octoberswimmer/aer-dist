@@ -653,6 +653,57 @@
   deployment failed and was rolled back, some triggers that were loaded
   before the deployment no longer ran.
 
+## v1.6.44 — 2026-12-14
+
+- **`AuthorizationFormText` has `IsActive`, `IsReadOnly` and
+  `LastActivationDateTime`, and enforces Salesforce's default text rules.**
+  Updating `IsActive` failed on PostgreSQL with "unable to encode true into
+  text format" when the source tree held a stub for the field. A form's
+  default text must now belong to that form ("This Authorization Form Text is
+  already used as the default for another form. Select a different value and
+  try again.") and be active ("Select an active Authorization Form Text and
+  try again."). Activating a text sets `LastActivationDateTime`, an update
+  that changes it is rejected with "You can’t edit Last Activation Date
+  Time.", and deleting a form's default text clears the form's
+  `DefaultAuthFormTextId`.
+- **`aer package create` accepts calls through a packaged interface with a
+  `Map` or `Set` parameter.** A top-level interface declaring a parameter such
+  as `Map<WorkItem, Id>` was reported as "Method does not exist or incorrect
+  signature" for a call passing a map of the package's own class, although
+  sfapex and `aer test` compile it.
+- **`aer package create` accepts list and map downcasts in a namespace.** A
+  cast such as `(List<SubItem>) load()`, a `Map<String, SubItem>` cast or a
+  `SubItem[]` cast was reported as "Incompatible types since an instance of
+  List<ns.BaseItem> is never an instance of List<SubItem>", although
+  sfapex and `aer test` compile it.
+- **Anonymous Apex on `aer server` can call `Formula` methods.** A block
+  calling `Formula.recalculateFormulas` or `Formula.builder()` failed to
+  compile with "Method does not exist or incorrect signature".
+- **A package's formulas reach its own fields through another package's
+  lookup when the package is loaded from source.** With a package loaded as a
+  source directory with `@ns`, a validation rule or formula field such as
+  `pkga__Related_Job__r.Tier__c` authored in `pkgb` read a field the object
+  does not have: the rule never fired and the formula was null when
+  recalculated. On `aer server`, the member paths of a package file's field
+  sets were left without their namespace in the same way. They now resolve to
+  the package's field, as they do in a subscriber org with both packages
+  installed.
+- **A subscriber's protected custom metadata records are hidden from other
+  packages.** A protected record authored in the subscriber org was returned
+  to code of every namespace. As in sfapex, `getAll()`, `getInstance()`
+  and SOQL now return it only to the org's own code and to the package that
+  defines the record's type.
+- **A flow on an object that several features provide uses the enabled
+  feature's object.** A flow on `ContactProfile` in a run with Health Cloud
+  enabled added Education Cloud's definition of the object. aer now takes the
+  object from the enabled feature.
+- **Enabling Scheduler adds only `ServiceAppointment` from Health Cloud.** When
+  the schema had no `ServiceAppointment`, `--feature Scheduler` added every
+  Health Cloud object.
+- **A flow can add an Apex action's list output to a collection.** An Add of
+  an invocable action's list output to a collection variable failed to
+  compile; it now adds each element of the list, as in Salesforce.
+
 ## v1.6.43 — 2026-12-13
 
 - **`JSON.serialize` no longer writes `@AuraEnabled` getter methods.** A
