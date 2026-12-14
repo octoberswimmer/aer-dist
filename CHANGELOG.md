@@ -653,6 +653,66 @@
   deployment failed and was rolled back, some triggers that were loaded
   before the deployment no longer ran.
 
+## v1.6.43 — 2026-12-13
+
+- **`JSON.serialize` no longer writes `@AuraEnabled` getter methods.** A
+  zero-argument `@AuraEnabled` `getX()` method was written as a member `x` by
+  `JSON.serialize`, Apex REST responses and queued job state. A class with a
+  field `sObjectType` and a method `getSObjectType()` serialized both
+  `"sObjectType"` and `"SObjectType"`, and deserializing the result raised
+  "Duplicate field". As in sfapex, `JSON.serialize` now writes only fields
+  and properties; the getters are written only in responses to Lightning
+  components.
+- **JSON deserialization reads members in document order and rejects
+  repeated keys.** `JSON.deserialize`, `JSON.deserializeStrict` and
+  `JSONParser.readValueAs` read a class's members in an order that varied
+  between runs, so a document with two bad members raised either one's
+  exception and property setters ran in a varying order. Members are now read
+  in the order the document writes them. A key written twice for a field took
+  the last value; as in sfapex, it now raises
+  `System.JSONException: Duplicate field: Outer.Inner.key`.
+- **A test method can do non-setup DML after `@TestSetup` did setup DML in
+  `aer server` test runs.** With `runTestsSynchronous` and
+  `runTestsAsynchronous`, a test method that inserted an Account after its
+  class's `@TestSetup` inserted a PermissionSet failed with
+  `MIXED_DML_OPERATION`. It now passes, as it does in `aer test` and in
+  sfapex, which run `@TestSetup` in its own transaction.
+- **`aer test` gives the running user the organization's time zone.** Under a
+  `TZ` value without a slash, such as `UTC`, `GMT` or `Japan`, the
+  organization took that zone while the running user stayed in
+  America/Los_Angeles, and `--timezone UTC` gave the user "UTC" beside an
+  organization in "GMT". The default user now gets the same zone as the
+  organization in every case.
+- **Standard value sets are numbered as in Salesforce.** A `LeadStatus`,
+  `CaseStatus` or `TaskStatus` value set that keeps none of the org's existing
+  values is numbered after them: a `LeadStatus` set of New and Converted gets
+  `SortOrder` 5 and 6. A set that keeps any existing value is numbered from 1,
+  and `aer server` deploys number their rows the same way. An
+  `OpportunityStage` set keeps each stage it omits as an inactive row with a
+  null `SortOrder`, listed after the numbered stages in the `StageName`
+  picklist. `Database.convertLead` with a converted status the `LeadStatus`
+  set does not contain raises `INVALID_STATUS`; aer no longer accepts 'Closed
+  - Converted' when the set leaves it out. A standard value set file that cannot be parsed now fails the
+  load instead of being skipped with a verbose-only warning.
+- **Flows started with `Flow.Interview` run a package's Apex actions.** A
+  subscriber flow that calls a packaged invocable action (`ns__Class`) failed
+  with "class not found" when started from Apex; it now runs the package's
+  global `@InvocableMethod`, as record-triggered flows already did.
+- **Formulas reading `MiddleName` or `Suffix` through a lookup enable the
+  field.** Without a NameSettings file, a formula such as
+  `Manager__r.Suffix` on Account left the field off, and querying the
+  formula failed with "No such column 'Suffix' on entity 'Contact'". A
+  reference through a lookup now turns the field on, as a reference on Lead,
+  Contact, Account or User already did.
+- **`ConnectApi.CdpQuery` declares its methods.** Calls such as
+  `queryAnsiSqlV2`, `nextBatchAnsiSqlV2` and `queryANSISql` compiled and then
+  failed with an error Apex could not catch. They now return an empty result
+  of the declared type, like other ConnectApi stubs.
+- **Packages built by `aer package mock` keep their top-level enums.** A
+  mocked package left out its global top-level enums, so a class of the
+  package with a property or parameter of such an enum failed to load with
+  "Invalid type".
+
 ## v1.6.42 — 2026-12-12
 
 - **`SObject.put()` with a null field raises a catchable
