@@ -652,6 +652,79 @@
 - **A failed deployment to `aer server` keeps the org's triggers.** After a
   deployment failed and was rolled back, some triggers that were loaded
   before the deployment no longer ran.
+- **`aer test` starts tests sooner.** A run over files an earlier run has
+  seen reuses that run's prepared schema, its resolved program and its first
+  test database, which already holds the program's `ApexClass`,
+  `ApexTrigger` and `ApexTypeImplementor` rows. After an edit of class or
+  trigger files, a run binds only the changed files and the classes that
+  depend on them, and runs the test classes of the changed files first. Test
+  classes whose code reads no records, schema or org settings start before
+  the rest of the program has loaded. Source loaded into a namespace with
+  `--default-namespace` or `<path>@<ns>` now uses the cached workspace image
+  too, instead of being parsed and type checked on every run.
+- **`aer exec` loads only what a block needs.** A block that reads nothing
+  from an org runs with no schema and no database, and loads only the class
+  files and methods it names.
+- **`aer doc --path` reads only the classes a query names.** After the first
+  query over a set of files, a query loads the class files named in it and
+  the files those name.
+- **`ApiVersion` has one decimal place.** `String.valueOf` of a queried
+  `ApiVersion` of `ApexClass`, `ApexTrigger`, `ApexPage` or `EmailTemplate`
+  returned `58`; it returns `58.0`, as in Salesforce. `ApexPage` rows take
+  their `ApiVersion` and `MasterLabel` from the page's `-meta.xml` file;
+  they had no API version and the page's name as label. In `aer test`, a
+  Visualforce component has an `ApexComponent` row.
+- **`ApexTypeImplementor` lists classes implementing an interface of a long
+  namespace.** A class implementing an interface whose namespace has 16 or
+  17 characters had no row, because the insert failed with `STRING_TOO_LONG`.
+  As in sfapex, the row holds the whole namespace.  In `aer test --watch`,
+  editing a class updates its `ApexTypeImplementor` rows and its
+  `ApexClass.LengthWithoutComments`.
+- **A field set without a description is invalid metadata.** A deploy
+  rejects one with "Required fields are missing: [Description]". aer now
+  reports it, and `--skip-errors` leaves it out.
+- **A top-level enum named like a System enum hides it.** With an enum
+  `LoggingLevel`, `Quiddity`, `AccessLevel`, `TriggerOperation`, `JSONToken`
+  or `RoundingMode` in source, the bare name is the source enum and its
+  constants, and the System enum is read as `System.<Name>`, as in
+  sfapex.
+- **Mocked packages whose global classes redeclare `Exception` methods
+  load.** Salesforce leaves out the `override` keyword when it reports the
+  body of a managed global class that redeclares a method of `Exception`,
+  such as `getMessage()`, and such a package failed to load with "Method must
+  use the override keyword". `aer package mock` adds the keyword, and a
+  package mocked with an earlier release gets it when loaded.
+- **More `ConnectApi` commerce methods.** `ConnectApi.CommerceStorePricing`
+  declares `getProductPrice` and the `getProductPrices` overloads that take a
+  `ConnectApi.PricingInput`; calls to it failed to compile.
+  `ConnectApi.CommerceCatalog.getProducts` accepts an `excludePrices`
+  argument after `excludeMedia`.
+- **Row-level report formulas that name the Case object work.** A formula
+  such as `Case.Minutes__c/60` in a Case report failed metadata validation,
+  because `Case` was read as the `CASE` function.
+  `Reports.ReportManager.runReport` returned no row-level formula values; it
+  now returns them. A formula of
+  type `Double` is a number, returned by `ReportDataCell.getValue()` as a
+  `Decimal` at the formula's scale and shown at that scale by `getLabel()`,
+  and a formula of type `DateOnly` is a date. Both were evaluated as text.
+- **A segment-triggered flow can read `$Input`.** A flow with trigger type
+  `Segment` whose Get Records filter reads a field of `$Input` was rejected
+  at load.
+- **A dashboard folder without metadata loads.** A dashboard in a folder
+  whose metadata file is not in source failed to load with a missing file
+  error. It loads with the folder's developer name.
+- **Two package files of one namespace and package name are an error.**
+  `aer test` and `aer server` report them before type checking.
+- **`AsyncOperationTracker.ReferenceEntityId` with B2B Commerce references
+  `WebStore`.** The field has the relationship name `ReferenceEntity` and
+  references `CreditMemo`, `Order`, `Product2`, `Quote` and `WebStore`,
+  whichever the schema defines.
+- **`aer test --cluster` workers use less memory and stop before running out
+  of it.** A worker decodes a class's method bodies when one of its methods
+  first runs. A worker takes another class only while one more test fits in
+  its memory; when none fits, it stops, the coordinator runs the remaining
+  classes on other nodes, and the node's outcome is `Stopped`. Ctrl-C on the
+  coordinator ends its nodes' jobs before it exits.
 
 ## v1.6.44 — 2026-12-14
 
