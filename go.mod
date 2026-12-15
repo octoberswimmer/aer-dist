@@ -120,7 +120,7 @@ require (
 	oras.land/oras-go/v2 v2.6.0 // indirect
 )
 
-replace github.com/antlr4-go/antlr/v4 => github.com/octoberswimmer/antlr/v4 v4.13.1-octoberswimmer.3
+replace github.com/antlr4-go/antlr/v4 => github.com/octoberswimmer/antlr/v4 v4.13.1-octoberswimmer.5
 
 // Force newer split genproto modules to avoid ambiguous import conflicts
 // // Required until github.com/sourcegraph/scip updates its dependencies
