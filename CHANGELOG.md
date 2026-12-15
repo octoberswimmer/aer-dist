@@ -699,14 +699,11 @@
   `ConnectApi.PricingInput`; calls to it failed to compile.
   `ConnectApi.CommerceCatalog.getProducts` accepts an `excludePrices`
   argument after `excludeMedia`.
-- **Row-level report formulas that name the Case object work.** A formula
-  such as `Case.Minutes__c/60` in a Case report failed metadata validation,
-  because `Case` was read as the `CASE` function.
-  `Reports.ReportManager.runReport` returned no row-level formula values; it
-  now returns them. A formula of
-  type `Double` is a number, returned by `ReportDataCell.getValue()` as a
-  `Decimal` at the formula's scale and shown at that scale by `getLabel()`,
-  and a formula of type `DateOnly` is a date. Both were evaluated as text.
+- **`Reports.ReportManager.runReport` returns row-level formula values.** It
+  returned none; it now returns them. A formula of type `Double` is a number,
+  returned by `ReportDataCell.getValue()` as a `Decimal` at the formula's
+  scale and shown at that scale by `getLabel()`, and a formula of type
+  `DateOnly` is a date. Both were evaluated as text.
 - **A segment-triggered flow can read `$Input`.** A flow with trigger type
   `Segment` whose Get Records filter reads a field of `$Input` was rejected
   at load.
@@ -725,6 +722,53 @@
   its memory; when none fits, it stops, the coordinator runs the remaining
   classes on other nodes, and the node's outcome is `Stopped`. Ctrl-C on the
   coordinator ends its nodes' jobs before it exits.
+
+## v1.6.45 — 2026-12-15
+
+- **An Apex action whose invocable method takes an array receives its
+  requests.** An `@InvocableMethod` declaring its parameter as `Request[]`
+  rather than `List<Request>` received each flow value as a `String`. As in
+  Salesforce, both spellings now receive instances of the request class, and
+  a `T[]` return type works as `List<T>` does.
+- **A flow resolves the Apex classes it names in their scope.** The class of an
+  Apex action or Apex-typed variable, and the type of a class's field, were
+  matched by simple name in every namespace, so a field typed `Item` resolved
+  to the first class named `Item` in the source or any package. A class the
+  flow names now resolves in the flow's namespace, and a type a class declares
+  resolves as the Apex compiler resolves it: inner types of the class, of the
+  classes enclosing it and of its superclasses first, then top-level classes
+  of the class's namespace.
+- **A flow formula naming a field its object does not have is rejected.** As
+  in a deploy, a flow formula naming a custom field the flow's object does not
+  define, or `RecordType` on an object with no record types, fails with an
+  error such as "Field RecordType does not exist. Check spelling."
+- **`SObjectType.<Object>.fields.<Field>` requires a field of the object.**
+  `Schema.SObjectType.Account.fields.Bogus__c` and
+  `SObjectType.Account.fields.Bogus__c` fail to compile with "Variable does
+  not exist: Bogus__c", as in sfapex.
+- **`ConnectApi.ItempricePriceOutputRepresentation.taxIncludedAmount` is a
+  `ConnectApi.ItempriceAmount`.** The property held a number. aer adds
+  `ConnectApi.ItempriceAmount` and the representation's `dutyFreeAmount`;
+  `ItempriceAmount`'s `unit` and `value` and `dutyFreeAmount` require API
+  version 68.0. Assigning a primitive to a standard library class, or a
+  standard library class to a primitive, is reported as an illegal
+  assignment.
+- **A Minimum Access user has full access to `ObjectRelatedUrl`.** Access to
+  `ObjectRelatedUrl` followed read access on its parent types (`Account`,
+  `Contact`, `Product2`, `ProductCategory`), so a user with no grants could
+  not read it. As in sfapex, such a user now reads, creates, edits and
+  deletes it, whether Account and Contact are Read/Write or Private.
+- **A formula can name an object or relationship spelled like a formula
+  function.** `Case.Status` in a report's row-level formula failed to parse
+  because `CASE` is a function. A word followed by a dot is now read as an
+  object or relationship name.
+- **`aer check` reports more missing metadata.** It reports the fields a
+  flow's start filters and record elements name, on the object each element
+  works on; the Apex class an external data source's custom adapter names;
+  the test classes a test suite names; and the external data source an
+  external object names. A custom field of Task or Event is reported as the
+  Activity field that defines it, and field references in a flow's
+  description are ignored.
 
 ## v1.6.44 — 2026-12-14
 
