@@ -723,6 +723,42 @@
   classes on other nodes, and the node's outcome is `Stopped`. Ctrl-C on the
   coordinator ends its nodes' jobs before it exits.
 
+## v1.6.46 — 2026-12-16
+
+- **A flow can read `$Record.RecordType` on an object whose record types are
+  in source.** When the source defined record types for an object but not its
+  `RecordTypeId` field, `RecordTypeId` had no relationship to `RecordType`,
+  so a flow formula reading `$Record.RecordType.DeveloperName` failed with
+  "Field RecordType does not exist" on runs that did not use the cached
+  schema. `RecordTypeId` is now a lookup to `RecordType` on standard and
+  custom objects alike.
+- **`EventBus.publish` reports an enqueued publish.** As in sfapex, the
+  `SaveResult` of each published platform event is successful and holds one
+  `Database.Error` with status code `OPERATION_ENQUEUED` whose message is the
+  event's UUID. `EventBus.getOperationId` returns that UUID, which is the
+  `EventUuid` the subscriber receives, and returns null for a result with no
+  operation id, such as one deserialized from JSON.
+- **A `Database.SaveResult` deserialized with errors is not successful.** A
+  result deserialized from JSON with `success` true and a non-empty `errors`
+  list reported `isSuccess()` true. As in sfapex, it now reports false
+  and keeps its id and errors, on its own or inside a list or an object.
+- **Transform elements run on scheduled paths.** A flow with a Transform on an
+  `AsyncAfterCommit` path, or on the immediate path of a flow that also has a
+  scheduled path, failed to convert with "unsupported element type", and
+  `aer test` refused the flow. Such flows now run.
+- **An `AsyncAfterCommit` path with time-based attributes is rejected.** As a
+  deploy does, aer reports an error for a flow, active or draft, whose
+  `AsyncAfterCommit` path sets a label, `maxBatchSize`, `offsetNumber`,
+  `offsetUnit` or `timeSource`.
+- **Go to implementation works on classes and interfaces in `aer lsp`.** On a
+  class or interface it went to the type's own declaration. It now lists the
+  classes extending or implementing the type, directly or through another
+  class or interface, and for a class the class itself.
+- **`aer lsp` links nested types.** In a project opened with a namespace, go
+  to definition on `Outer.Inner` found nothing. In any project, a nested class
+  implementing a sibling interface named without its outer class
+  (`implements InsertRecords`) was not linked to the interface.
+
 ## v1.6.45 — 2026-12-15
 
 - **An Apex action whose invocable method takes an array receives its
