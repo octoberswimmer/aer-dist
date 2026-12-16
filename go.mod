@@ -2,13 +2,13 @@ module aer
 
 go 1.27.4
 
-require github.com/octoberswimmer/aer v1.7.16
+require github.com/octoberswimmer/aer v1.7.17
 
 require (
 	bitbucket.org/creachadair/stringset v0.0.14 // indirect
 	codeberg.org/TauCeti/mangle-go v0.7.1-0.20261104072220-7a6928e88d86 // indirect
-	github.com/ForceCLI/force v1.16.0 // indirect
-	github.com/ForceCLI/force-md v0.79.0 // indirect
+	github.com/ForceCLI/force v1.20.0 // indirect
+	github.com/ForceCLI/force-md v0.80.0 // indirect
 	github.com/ForceCLI/inflect v0.0.0-20130829110746-cc00b5ad7a6a // indirect
 	github.com/adrg/xdg v0.5.3 // indirect
 	github.com/antlr4-go/antlr/v4 v4.13.1 // indirect
@@ -50,7 +50,7 @@ require (
 	github.com/jackc/puddle/v2 v2.2.2 // indirect
 	github.com/jbenet/go-context v0.0.0-20150711004518-d14ea06fba99 // indirect
 	github.com/kevinburke/ssh_config v0.0.0-20190725054713-01f96b0aa0cd // indirect
-	github.com/klauspost/compress v1.19.2 // indirect
+	github.com/klauspost/compress v1.21.0 // indirect
 	github.com/lucasbbb/otp v1.0.0 // indirect
 	github.com/lucasbbb/venus v0.0.0-20210302100040-40540571cfac // indirect
 	github.com/mailgun/raymond/v2 v2.0.48 // indirect
@@ -102,7 +102,7 @@ require (
 	golang.org/x/image v0.47.0 // indirect
 	golang.org/x/mod v0.41.0 // indirect
 	golang.org/x/net v0.60.0 // indirect
-	golang.org/x/sync v0.24.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.49.0 // indirect
 	golang.org/x/term v0.47.0 // indirect
 	golang.org/x/text v0.43.0 // indirect
@@ -117,7 +117,7 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 	k8s.io/klog/v2 v2.80.1 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
-	oras.land/oras-go/v2 v2.6.0 // indirect
+	oras.land/oras-go/v2 v2.7.1 // indirect
 )
 
 replace github.com/antlr4-go/antlr/v4 => github.com/octoberswimmer/antlr/v4 v4.13.1-octoberswimmer.5

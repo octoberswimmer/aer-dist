@@ -244,13 +244,14 @@ Apache-2.0
 
 
 ================================================================================
-github.com/ForceCLI/force v1.16.0
+github.com/ForceCLI/force v1.20.0
 MIT
 ================================================================================
 
 The MIT License (MIT)
 
 Copyright (c) 2013 salesforce.com, inc.
+Copyright (c) 2017-2026 October Swimmer LLC
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -272,7 +273,7 @@ THE SOFTWARE.
 
 
 ================================================================================
-github.com/ForceCLI/force-md v0.79.0
+github.com/ForceCLI/force-md v0.80.0
 MIT
 ================================================================================
 
@@ -4224,7 +4225,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ================================================================================
-github.com/klauspost/compress v1.19.2
+github.com/klauspost/compress v1.21.0
 Apache-2.0
 ================================================================================
 
@@ -4535,7 +4536,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ================================================================================
-github.com/klauspost/compress/internal/snapref v1.19.2
+github.com/klauspost/compress/internal/snapref v1.21.0
 BSD-3-Clause
 ================================================================================
 
@@ -4569,7 +4570,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 ================================================================================
-github.com/klauspost/compress/zstd/internal/xxhash v1.19.2
+github.com/klauspost/compress/zstd/internal/xxhash v1.21.0
 MIT
 ================================================================================
 
@@ -7604,7 +7605,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 ================================================================================
-golang.org/x/sync v0.24.0
+golang.org/x/sync v0.25.0
 BSD-3-Clause
 ================================================================================
 
@@ -8284,7 +8285,7 @@ limitations under the License.
 
 
 ================================================================================
-oras.land/oras-go/v2 v2.6.0
+oras.land/oras-go/v2 v2.7.1
 Apache-2.0
 ================================================================================
 
