@@ -723,6 +723,13 @@
   classes on other nodes, and the node's outcome is `Stopped`. Ctrl-C on the
   coordinator ends its nodes' jobs before it exits.
 
+## v1.6.47 — 2026-12-16
+
+- **`getValues` on a custom setting works in any letter case.** A call written
+  `getvalues` or `GETVALUES` on a custom setting failed with "method not found",
+  while `getAll`, `getInstance` and `getOrgDefaults` worked in any case. As in
+  sfapex, the method name is now case-insensitive.
+
 ## v1.6.46 — 2026-12-16
 
 - **A flow can read `$Record.RecordType` on an object whose record types are
