@@ -725,8 +725,8 @@ github.com/ncruces/go-strftime v1.0.0/go.mod h1:Fwc5htZGVVkseilnfgOVb9mKy6w1naJm
 github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e/go.mod h1:zD1mROLANZcx1PVRCS0qkT7pwLkGfwJo4zjcN/Tysno=
 github.com/nxadm/tail v1.4.4 h1:DQuhQpB1tVlglWS2hLQ5OV6B5r8aGxSrPc5Qo6uTN78=
 github.com/nxadm/tail v1.4.4/go.mod h1:kenIhsEOeOJmVchQTgglprH7qJGnHDVpk1VPCcaMI8A=
-github.com/octoberswimmer/aer v1.6.47 h1:xxWwbKVBRWLGetjLYFN18zLR8AXpcI6kIzwjz8Lqpfg=
-github.com/octoberswimmer/aer v1.6.47/go.mod h1:+zpplV+gOxbKgYkRHqf/pcT2DxtQcDc8ujaDxXiG/7k=
+github.com/octoberswimmer/aer v1.6.48 h1:/oq3h6W9/LQrZD3XadHvZ9fozErfGQLbItux9u20fy0=
+github.com/octoberswimmer/aer v1.6.48/go.mod h1:Viu5d+5Q1A/qYndjl0PR8ld0RGbTauZLc3OG+8AeNTM=
 github.com/octoberswimmer/antlr/v4 v4.13.1-octoberswimmer.4 h1:QOg25NtMdmOzoSZSCD6nknsM5puPqF1TnpJkBGLYI9g=
 github.com/octoberswimmer/antlr/v4 v4.13.1-octoberswimmer.4/go.mod h1:pHLfGz+l3a2OKxb2g1xTnLaOE4NvC9rX7AfzTCOyUVM=
 github.com/octoberswimmer/apexfmt v0.71.0 h1:PGuimcB3Ngwpfom9wodjK4ozS9mQ5UStPOFtXesVPVg=
@@ -741,8 +741,8 @@ github.com/octoberswimmer/memory v1.11.0-octoberswimmer.15 h1:+WvmxLp+Wmg2TZPxlZ
 github.com/octoberswimmer/memory v1.11.0-octoberswimmer.15/go.mod h1:qAxvZaeFZnTB98TgFzMYVAawXSSXNHRdgf8fSS47svc=
 github.com/octoberswimmer/regexp2 v1.11.5-octoberswimmer.4 h1:AmX+T/mxi+QFQ3Oe8uqW/3sjsjo5K0eZ9xCHdE2xn/o=
 github.com/octoberswimmer/regexp2 v1.11.5-octoberswimmer.4/go.mod h1:tej/GSjEKPVpMI4az9xNsUJUZaybkXhYounkAPAHZ0I=
-github.com/octoberswimmer/sformula v0.23.0 h1:YdCgi3DlfPrSbxfF0alJS8JzJKmcUX+pJ7AWeWqAWm8=
-github.com/octoberswimmer/sformula v0.23.0/go.mod h1:jj/jQdckA8mXgz9vOT8B1vfF5Jf9MrPuSQVAjLUr8Yo=
+github.com/octoberswimmer/sformula v0.23.1 h1:7Xoup27TMwTs2OxHbi2TzDvmLvuZ2YmZl5I1nkooWzQ=
+github.com/octoberswimmer/sformula v0.23.1/go.mod h1:jj/jQdckA8mXgz9vOT8B1vfF5Jf9MrPuSQVAjLUr8Yo=
 github.com/octoberswimmer/skyfire v0.7.0 h1:Dw9d5BHqDjKi5ffPlU2PgjIQAIrhJiAsZcivoGlmeXU=
 github.com/octoberswimmer/skyfire v0.7.0/go.mod h1:BTuqcnV0bbGxl1DjKVtiLiY9nZAVYPDsAmHcSGysrjk=
 github.com/octoberswimmer/sqlite v1.46.1-octoberswimmer.17 h1:OpSkp65/4N9Nlai1LNXDqmdAF9CVulOfrUeoB0CqFSI=
