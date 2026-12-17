@@ -1,6 +1,9 @@
 package main
 
-import "github.com/octoberswimmer/aer/cmd"
+import (
+	"github.com/octoberswimmer/aer/cmd"
+	"github.com/octoberswimmer/aer/cmd/check"
+)
 
 // version is overridden at link time via -ldflags.
 var version = "dev"
@@ -13,5 +16,6 @@ func init() {
 }
 
 func main() {
+	cmd.RootCmd.AddCommand(check.NewCommand())
 	cmd.Execute()
 }
