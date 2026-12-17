@@ -33,7 +33,14 @@
   `.pkg` file and a `name:tag` and refuses to move an existing tag without
   `--overwrite`; `aer package update`, `pull`, `deps` and `login` complete
   the set, and `aer cache prune`, `clean` and `info` cover the downloaded
-  packages. A package built by `aer package mock` is published the same way.
+  packages. `aer package update` prints only the packages whose locked build
+  or tag changed, and the packages it added to or removed from `aer.lock`.
+  `aer package update <name>@sha256:<digest>` (or
+  `<name>:<tag>@sha256:<digest>`) locks an earlier build of the tag
+  `aer.yaml` declares, such as a build of `latest` that a later publish
+  replaced; a build the tag does not name now requires `--force`. The build
+  stays locked until `aer package update` is run for the package again.
+  A package built by `aer package mock` is published the same way.
   A workspace names the package it builds in the `package:` section of
   `aer.yaml`, and `aer package name` prints that name, so a build workflow
   can publish the package under it. `aer package --help` lists the commands
@@ -46,6 +53,9 @@
   under any file name, type checked together with its unmanaged dependencies.
   A dependency cycle is allowed when every package in it is unmanaged.
   `aer server` and `aer check` load the unmanaged packages `aer.lock` pins.
+  When two unmanaged packages, or a package and source, declare a class of
+  the same name, the error names each package by the name and tag `aer.lock`
+  pins it from, or by its package file, and a class of source by its file.
 - **`aer test --chaos` runs tests under other time zones, locales, clocks and
   dates.** Each selected test class runs once with the configured settings
   and once in each of 25 scenarios: seven time zones, six locales (including
@@ -335,16 +345,21 @@
   components in deployments and destructive changes. A flow test that gives
   its triggering record's field values and names no data class runs too: aer
   saves the record without running its triggers or flows and runs the flow
-  for it; a test whose record sets an Id or lookup field is reported as
-  unsupported. A test that selects a scheduled path runs the flow from that
+  for it. As in an org, a lookup field of that record is saved as given, and
+  the test ends with an error when the lookup names no record or the record
+  sets an Id. A test that selects a scheduled path runs the flow from that
   path, and a test of a flow with scheduled paths that selects none runs the
   immediate path; a test that selects an asynchronous path or a path the flow
-  does not have fails the run. When the flow ends with an unhandled fault,
-  the test's assertions are evaluated against the interview, as in an org,
-  and an assertion comparing a Create Records element or an action call with
-  a Boolean compares the element's value as the org does: a Create Records
-  element that ran equals neither `true` nor `false`, an action that ran is
-  `true`, and an element that did not run equals neither.
+  does not have fails the run. With `--skip-errors`, a test aer cannot run is
+  reported on its own and the flow's other tests run. `aer server` writes an
+  `ApexTestResult` row for each flow test, with no `ApexClassId`, and the
+  test's `FlowTestResult.ApexTestResultId` names it. When the flow ends with
+  an unhandled fault, the test's assertions are evaluated against the
+  interview, as in an org, and an assertion comparing a Create Records
+  element or an action call with a Boolean compares the element's value as
+  the org does: a Create Records element that ran equals neither `true` nor
+  `false`, an action that ran is `true`, and an element that did not run
+  equals neither.
 - **`aer server` keeps the versions of each flow.** A deployed flow whose
   metadata differs from its latest version becomes a new version, a Draft
   deployed over a latest Draft keeps its version number, and deploying an
@@ -722,6 +737,33 @@
   its memory; when none fits, it stops, the coordinator runs the remaining
   classes on other nodes, and the node's outcome is `Stopped`. Ctrl-C on the
   coordinator ends its nodes' jobs before it exits.
+- **Several aer runs started together on macOS use less memory while they
+  load.** Until its tests start, a run on macOS limits its memory to half of
+  the machine's physical memory divided by the number of aer runs on the
+  machine, and lowers the limit as more runs start. Three runs started
+  together on a 16 GB Mac had used 10–12 GB each while loading and written
+  to swap; they now use about 5 GB each and finish sooner. `GOMEMLIMIT`
+  replaces this limit, `AER_HOST_SHARE=off` gives a run the limit of a run
+  alone, and `-vv` prints each limit a run sets.
+- **`aer check --fetch-missing` retrieves the outer class of a missing inner
+  class.** A reference such as `Outer.Inner` was reported as a missing class
+  named `Outer.Inner`, and `--fetch-missing` failed with "Entity of type
+  'ApexClass' named 'Outer.Inner' cannot be found". `aer check` now reports
+  and retrieves `Outer`, and reports nothing when the source or a loaded
+  package defines it. The retrieved metadata is written in source format when
+  the directory already holds source format files, and in metadata format
+  otherwise, as `force fetch -t` does; it was always written in metadata
+  format, which left `objects/X__c.object` files beside `objects/Y__c/`
+  folders.
+- **A flow that names a package's Apex class without its namespace is
+  rejected.** As in a subscriber org, a flow, active or draft, whose Apex
+  action names a class of an installed package without the namespace fails
+  with "We can't find the <Class> action", and an Apex-typed variable naming
+  such a class fails with "`apexClass` is invalid". Naming the class
+  `ns__Class` works.
+- **Picklist values of a later API version stay hidden on cached runs.** A
+  class saved at API 67.0 listed the `CalculationMatrix.UsageType` values
+  first available at 68.0 when the run reused cached storage.
 
 ## v1.6.47 — 2026-12-16
 
