@@ -765,6 +765,22 @@
   class saved at API 67.0 listed the `CalculationMatrix.UsageType` values
   first available at 68.0 when the run reused cached storage.
 
+## v1.6.48 — 2026-12-17
+
+- **`aer package create` packages classes that use `'''` text blocks.**
+  Creating a package from a class containing a text block failed with "gob:
+  type not registered for interface: ast.TextBlockLiteralExpression". The
+  package is now created.
+- **A failed `aer package create` leaves no partial package file.** A failure
+  while writing the package left a truncated file that `aer package list` and
+  other commands could not read. The package is now written in full before it
+  replaces the output file, so a failed run leaves no file, or leaves an
+  existing package file unchanged.
+- **Formulas load as fast as before v1.6.45.** From v1.6.45, starting a run
+  against a schema with many formula fields, and validating formula metadata,
+  took longer than in earlier releases. Formula parsing is back to its earlier
+  speed.
+
 ## v1.6.47 — 2026-12-16
 
 - **`getValues` on a custom setting works in any letter case.** A call written
