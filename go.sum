@@ -282,8 +282,6 @@ cloud.google.com/go/vpcaccess v1.8.0/go.mod h1:7fz79sxE9DbGm9dbbIdir3tsJhwCxiNAs
 cloud.google.com/go/webrisk v1.10.0/go.mod h1:ztRr0MCLtksoeSOQCEERZXdzwJGoH+RGYQ2qodGOy2U=
 cloud.google.com/go/websecurityscanner v1.7.0/go.mod h1:d5OGdHnbky9MAZ8SGzdWIm3/c9p0r7t+5BerY5JYdZc=
 cloud.google.com/go/workflows v1.13.0/go.mod h1:StCuY3jhBj1HYMjCPqZs7J0deQLHPhF6hDtzWJaVF+Y=
-codeberg.org/TauCeti/mangle-go v0.7.1-0.20261104072220-7a6928e88d86 h1:U0BVjCmHDhqxnhj0VO+XMO/YQkadhlsoPOjU9vmz6SY=
-codeberg.org/TauCeti/mangle-go v0.7.1-0.20261104072220-7a6928e88d86/go.mod h1:+37qiNbHEuKJhMCqpB+I/4exrcqnDLG2wcaXB4aIzYc=
 dmitri.shuralyov.com/gpu/mtl v0.0.0-20190408044501-666a987793e9/go.mod h1:H6x//7gZCb22OMCxBHrMx7a5I7Hp++hsVxbQ4BYO7hU=
 gioui.org v0.0.0-20210308172011-57750fc8a0a6/go.mod h1:RSH6KIUZ0p2xy5zHDxgAM4zumjgTw83q2ge/PI+yyw8=
 git.sr.ht/~sbinet/gg v0.3.1/go.mod h1:KGYtlADtqsqANL9ueOFkWymvzUvLMQllU5Ixo+8v3pc=
@@ -747,6 +745,8 @@ github.com/octoberswimmer/digger v0.39.0 h1:7HihSKaRWOuZe507AyIffeVP5vQugnxtnUrI
 github.com/octoberswimmer/digger v0.39.0/go.mod h1:gNAks190kBOj7KIFW51hTlrN5Oe5QK+Q7Mga0dLR96A=
 github.com/octoberswimmer/libc v1.67.7-octoberswimmer.11 h1:zFnWvVXAkPelfvKzH8cfjWJi7rwXceLk7jnuXFyO9Jo=
 github.com/octoberswimmer/libc v1.67.7-octoberswimmer.11/go.mod h1:autJl1NpRPuRGer9wOlY4LzhoHDieq6H7YDFZadMgNI=
+github.com/octoberswimmer/mangle v0.7.0-octoberswimmer.1 h1:lbIl/mfRNbfqVwpciwahELg3piRAd/DXAOQ6tD9s94o=
+github.com/octoberswimmer/mangle v0.7.0-octoberswimmer.1/go.mod h1:+37qiNbHEuKJhMCqpB+I/4exrcqnDLG2wcaXB4aIzYc=
 github.com/octoberswimmer/memory v1.11.0-octoberswimmer.15 h1:+WvmxLp+Wmg2TZPxlZhEJKFk1eTBHYDAA8htbh9hOPc=
 github.com/octoberswimmer/memory v1.11.0-octoberswimmer.15/go.mod h1:qAxvZaeFZnTB98TgFzMYVAawXSSXNHRdgf8fSS47svc=
 github.com/octoberswimmer/regexp2 v1.11.5-octoberswimmer.4 h1:AmX+T/mxi+QFQ3Oe8uqW/3sjsjo5K0eZ9xCHdE2xn/o=

@@ -122,6 +122,10 @@ require (
 
 replace github.com/antlr4-go/antlr/v4 => github.com/octoberswimmer/antlr/v4 v4.13.1-octoberswimmer.5
 
+// mangle-go v0.7.0-octoberswimmer.1 evaluates a rule's premises depth first,
+// keeps substitutions in slices and builds argument indexes on demand.
+replace codeberg.org/TauCeti/mangle-go => github.com/octoberswimmer/mangle v0.7.0-octoberswimmer.1
+
 // Force newer split genproto modules to avoid ambiguous import conflicts
 // // Required until github.com/sourcegraph/scip updates its dependencies
 replace google.golang.org/genproto => google.golang.org/genproto v0.0.0-20240903143218-8af14fe29dc1
