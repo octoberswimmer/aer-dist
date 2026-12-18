@@ -433,7 +433,19 @@
   it: a new `sourcePackage` fact names the package a component comes from,
   new `fieldRead` and `fieldWritten` facts locate each field access by file,
   line and column, and a new "Dependencies between packages" example lists
-  the uses between every pair of packages.
+  the uses between every pair of packages. A picklist field whose values come
+  from a dependency's global value set is a use of that set, and a new
+  `recordOf` fact links each custom metadata record to its type.
+- **`aer dap` takes a debug session's options from the launch request.**
+  `aer dap` takes no arguments and serves the Debug Adapter Protocol over
+  stdin and stdout, so an editor can use one adapter command for every debug
+  session. When the launch request arrives, it runs `aer test --debug`, or `aer
+  exec --debug` with `"program": "exec"`, reading `sourcePaths`, `args`, `cwd`,
+  `stopOnEntry` and `noDebug`, and setting each other attribute as the flag of
+  the same name in camelCase (`"skipErrors": true` sets `--skip-errors`). An
+  attribute that names no flag, or has the wrong type, fails the launch request
+  and runs nothing. The license limits of `aer test --debug` and `aer exec
+  --debug` apply.
 
 ### Fixes and performance
 
@@ -764,6 +776,60 @@
 - **Picklist values of a later API version stay hidden on cached runs.** A
   class saved at API 67.0 listed the `CalculationMatrix.UsageType` values
   first available at 68.0 when the run reused cached storage.
+- **A component defined by two packages, or by the source and a package, is
+  an error.** When two packages, or the source and a package, defined the
+  same custom field, global value set, label, validation rule, static
+  resource or other component in one namespace, a run kept one of the
+  definitions, chosen by the order the packages loaded, and reported nothing.
+  `aer test`, `aer exec` and `aer server` now stop before running any code
+  and list each such component with the packages that define it, even when
+  the definitions are the same, as they do for an Apex class declared twice.
+  `aer package create` reports a component that the package and one of its
+  dependencies both define, or that two dependencies define. The source
+  directories of a run are one unit and do not conflict with each other.
+- **`aer test` and `aer exec` exit codes tell failed tests from failed
+  runs.** `aer test` exited with 1 both when a test failed and for most
+  errors, and with 2 after a crash as for source that did not compile. It now
+  exits with 1 only when a test failed, with 2 when the source was rejected
+  before any test ran (including invalid metadata, a metadata file that does
+  not load and a flow that does not convert), with 3 when the license stopped
+  the run or did not let it start, and with 70 for any other error. `aer exec`
+  exits with 1 when the anonymous Apex ends with an uncaught exception, 2 when
+  it or the source it loads does not compile, and 70 for any other error, and
+  `aer check` exits with 70 for an error in aer.
+- **`--skip-errors` skips more metadata files that do not parse.** An org
+  settings file (`.settings`), web link, Visualforce page or component, custom
+  labels file or object hierarchy relationship that did not parse stopped the
+  import even with `--skip-errors`. Each is now listed as a metadata failure
+  and skipped.
+- **`aer test --watch` fails a rerun on a type error.** After an edit that
+  left a class with a type error, a watch rerun ran the tests anyway or failed
+  each test with the error. The rerun now fails with the compile error, as a
+  run without `--watch` does, and the `runCompleted` event of `--json` carries
+  the error.
+- **The debugger reports why it stopped and accepts more breakpoints.** Every
+  stop was reported as a breakpoint; a stop is now reported as an entry, a
+  step or a breakpoint. Continue after a stop on entry, or after a step onto a
+  line with a breakpoint, no longer stops on that line again. Breakpoints can
+  be set on instance field declarations and on constructor lines.
+- **Test results report where a failed test failed and keep sub-millisecond
+  durations.** A failed test's file and line were reported only with coverage
+  tracking on; they now come from the innermost frame of the exception's stack
+  trace that names a file. `durationMs` keeps its fraction, so a test that ran
+  in under a millisecond no longer reports 0.
+- **Go to definition and find references work on every segment of a type.**
+  The language server found nothing on a type in a declaration
+  (`Types.Rec record;`, `List<Types.Rec> records;`), and in a project opened
+  with a namespace it found nothing for `Outer.Inner`. Each segment and type
+  argument of a type reference now resolves.
+- **Runs start faster and use less memory.** Each test VM's database read
+  every trigger aer generates when it opened, over 10,000 for a large schema
+  and about 100 MB of memory per VM; a trigger is now read when a statement
+  first needs it. A cached run's schema is decoded, and the schema's formulas
+  parsed, on several CPUs, and the running user's permissions are cached with
+  the program instead of being loaded before the first test. A short test
+  class no longer waits after its last method for a second VM it does not
+  use. `aer deduce` and `aer package why` run faster and use less memory.
 
 ## v1.6.48 — 2026-12-17
 
