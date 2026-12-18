@@ -735,8 +735,8 @@ github.com/ncruces/go-strftime v1.0.0/go.mod h1:Fwc5htZGVVkseilnfgOVb9mKy6w1naJm
 github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e/go.mod h1:zD1mROLANZcx1PVRCS0qkT7pwLkGfwJo4zjcN/Tysno=
 github.com/nxadm/tail v1.4.4 h1:DQuhQpB1tVlglWS2hLQ5OV6B5r8aGxSrPc5Qo6uTN78=
 github.com/nxadm/tail v1.4.4/go.mod h1:kenIhsEOeOJmVchQTgglprH7qJGnHDVpk1VPCcaMI8A=
-github.com/octoberswimmer/aer v1.7.17 h1:VfWevKVh+m89xfFPsKtfVJWTmvew6HGJ1uTSV4oMFOw=
-github.com/octoberswimmer/aer v1.7.17/go.mod h1:Jluxc/qvTpqByTw9UmBneVIL4BTQdPAObPuPRXnN90k=
+github.com/octoberswimmer/aer v1.7.18 h1:KMZIGD9e4PKpulT3JGaieGivjGjljdv0VAN7eGPOZ3w=
+github.com/octoberswimmer/aer v1.7.18/go.mod h1:HhH6ycvv1c2aWnTajQGzfOOk9BZ8DQwwuyvwAREjaPg=
 github.com/octoberswimmer/antlr/v4 v4.13.1-octoberswimmer.5 h1:3KwJogAJaFPJMQDOoX1gkhVodLIw4feK+PlurEy6k4I=
 github.com/octoberswimmer/antlr/v4 v4.13.1-octoberswimmer.5/go.mod h1:pHLfGz+l3a2OKxb2g1xTnLaOE4NvC9rX7AfzTCOyUVM=
 github.com/octoberswimmer/apexfmt v0.71.0 h1:PGuimcB3Ngwpfom9wodjK4ozS9mQ5UStPOFtXesVPVg=
@@ -751,12 +751,12 @@ github.com/octoberswimmer/memory v1.11.0-octoberswimmer.15 h1:+WvmxLp+Wmg2TZPxlZ
 github.com/octoberswimmer/memory v1.11.0-octoberswimmer.15/go.mod h1:qAxvZaeFZnTB98TgFzMYVAawXSSXNHRdgf8fSS47svc=
 github.com/octoberswimmer/regexp2 v1.11.5-octoberswimmer.4 h1:AmX+T/mxi+QFQ3Oe8uqW/3sjsjo5K0eZ9xCHdE2xn/o=
 github.com/octoberswimmer/regexp2 v1.11.5-octoberswimmer.4/go.mod h1:tej/GSjEKPVpMI4az9xNsUJUZaybkXhYounkAPAHZ0I=
-github.com/octoberswimmer/sformula v0.23.0 h1:YdCgi3DlfPrSbxfF0alJS8JzJKmcUX+pJ7AWeWqAWm8=
-github.com/octoberswimmer/sformula v0.23.0/go.mod h1:jj/jQdckA8mXgz9vOT8B1vfF5Jf9MrPuSQVAjLUr8Yo=
+github.com/octoberswimmer/sformula v0.24.0 h1:3QMcLGcGgZBDpQE/0XFFT2XGul5lxEB4LJUiY4DztSA=
+github.com/octoberswimmer/sformula v0.24.0/go.mod h1:jj/jQdckA8mXgz9vOT8B1vfF5Jf9MrPuSQVAjLUr8Yo=
 github.com/octoberswimmer/skyfire v0.7.0 h1:Dw9d5BHqDjKi5ffPlU2PgjIQAIrhJiAsZcivoGlmeXU=
 github.com/octoberswimmer/skyfire v0.7.0/go.mod h1:BTuqcnV0bbGxl1DjKVtiLiY9nZAVYPDsAmHcSGysrjk=
-github.com/octoberswimmer/sqlite v1.46.1-octoberswimmer.18 h1:MMpg2nqeGoyq/8w+Nl/YBpgP+bVMQLqGUjFM/Cvajo4=
-github.com/octoberswimmer/sqlite v1.46.1-octoberswimmer.18/go.mod h1:l4M6oHcEd99dE7CghmpN0LhGpPsLE6vRPviXz+BiByE=
+github.com/octoberswimmer/sqlite v1.46.1-octoberswimmer.19 h1:u4qA8zrg4Ttpei+Xu3wa9tfzo+MMB4stkZOS3c8zeCA=
+github.com/octoberswimmer/sqlite v1.46.1-octoberswimmer.19/go.mod h1:l4M6oHcEd99dE7CghmpN0LhGpPsLE6vRPviXz+BiByE=
 github.com/onsi/ginkgo v1.13.0 h1:M76yO2HkZASFjXL0HSoZJ1AYEmQxNJmY41Jx1zNUq1Y=
 github.com/onsi/ginkgo v1.13.0/go.mod h1:+REjRxOmWfHCjfv9TTWB1jD1Frx4XydAD3zm1lskyM0=
 github.com/onsi/gomega v1.36.2 h1:koNYke6TVk6ZmnyHrCXba/T/MoLBXFjeC1PtvYgw0A8=

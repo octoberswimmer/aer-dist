@@ -35,7 +35,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 ================================================================================
-codeberg.org/TauCeti/mangle-go v0.7.1-0.20261104072220-7a6928e88d86
+codeberg.org/TauCeti/mangle-go v0.7.0-octoberswimmer.1
 Apache-2.0
 ================================================================================
 
