@@ -446,6 +446,97 @@
   attribute that names no flag, or has the wrong type, fails the launch request
   and runs nothing. The license limits of `aer test --debug` and `aer exec
   --debug` apply.
+- **`aer.yaml` can replace a locked package with a local build.** A
+  `replace` list in `aer.yaml` loads a package file, or a package published
+  under another name or tag, in place of a dependency `aer.lock` pins, so a
+  fix to a dependency can be tested before it is published:
+
+  ```yaml
+  replace:
+    - name: ghcr.io/acme/core
+      file: ../core/build/core.pkg
+    - name: ghcr.io/acme/reports
+      package: localhost:5000/acme/reports:fix-duplicates
+  ```
+
+  `aer.lock` is not changed, and every command that loads packages prints a
+  warning naming each replacement. A replacement must load managed or
+  unmanaged as the locked package does, and must depend only on packages
+  `aer.lock` pins.
+- **`aer package info` prints a package's details.**
+  `aer package info <package-file | name:tag>` prints the namespace, package
+  format and dependencies of a package file or a published package, and for
+  a published package the digest its tag names, the revision it was built
+  from (`aer package publish --revision`) and its source URL
+  (`aer package publish --source`). `aer package list` prints the source URL
+  too, and no longer prints a `Version`, which was 1.0.0 for every package.
+- **`aer package show` prints any component of a package.**
+  `aer package show <type> <package-file | name:tag> <name>` takes a Metadata
+  API type in any letter case, such as `CustomObject`, `ValidationRule` or
+  `PermissionSet`, and works on a published package as well as a file. Apex
+  classes and triggers, flows, Lightning web components, Aura bundles,
+  message channels, duplicate and matching rules and External Service
+  registrations print as the source the package stores. Every other
+  component prints as Metadata API XML, with its elements in the order
+  Salesforce writes them and holding the values aer stores; a warning lists
+  any stored value the XML has no element for. A Visualforce page or
+  component, static resource or DataWeave resource prints both its XML file
+  and its content file. A component of an object is named `<Object>.<Name>`,
+  or `<Name>` alone when only one object has a component of that type and
+  name, and a custom metadata record `<Type>.<Record>`.
+  `aer package show class` still works and prints a warning: it will be
+  removed in 1.10, and `aer package show ApexClass` replaces it.
+- **`--auto-features=false` and `--feature <feature>=false` turn off feature
+  detection.** aer turns on an optional feature or org setting when the
+  source references schema that exists only with it: `Account.IsPersonAccount`
+  enables Person Accounts, `User.CurrencyIsoCode` multi-currency. Code that
+  must compile in orgs without a feature, such as a managed package, then
+  compiled in aer where such an org rejects it. `aer test`, `aer exec` and
+  `aer server` take `--auto-features=false`, which enables only the features
+  named by `--feature` and the org settings a settings file turns on, and
+  `--feature <feature>=false`, which keeps one feature off while the others
+  are still detected. `--feature <feature>=true` is the same as
+  `--feature <feature>`, and naming a feature both on and off is an error.
+- **`aer deduce` describes field-level security.** New `grantsFieldRead` and
+  `grantsFieldEdit` facts link each permission set and profile, of the source
+  and of the packages `aer.lock` pins, to each field it makes readable or
+  editable. Profiles are components, named as Salesforce names the profile
+  (`Admin.profile-meta.xml` is `Profile:System_Administrator`), with
+  `sourceFile`, `sourceDirectory` and `sourcePackage` facts. A new
+  `fieldAttribute` fact marks a field `required`, `masterDetail` or
+  `permissionable`, so a master-detail field can be told apart from a
+  required one. A new example lists the custom fields that no permission set
+  or profile grants read access to.
+- **The VS Code extension runs tests and anonymous Apex from the editor.**
+  Run Apex Test Class and Run Apex Test Method are on the editor's run
+  button, the editor's and the Explorer's context menus and the command
+  palette; Run Apex Test Method runs the test method the cursor is in.
+  Execute Anonymous Apex and Debug Anonymous Apex run an `.apex` file or the
+  selected Apex, in the desktop and the web extension: Execute writes the
+  debug output, a compile error or uncaught exception, and how the run ended
+  to the aer Anonymous Apex output channel, and Debug stops on the first
+  statement. The Test Results view opens when a run starts, unless the
+  `testing.openTesting` setting says otherwise. The extension works in an
+  untrusted workspace with the language server only, and runs tests, debug
+  sessions and anonymous Apex once the workspace is trusted. The Debug
+  Console no longer fills with a trace of each debugger message, and the
+  steps of loading the source and starting a session show as a
+  notification.
+- **`aer server` runs the tests of a deployment.** A Metadata API deployment,
+  through SOAP or REST, runs the Apex tests its `testLevel` and `runTests`
+  select against the deployed code and schema, and reports them in
+  `deployResult` and `details.runTestResult` with code coverage: for
+  `RunSpecifiedTests` and `RunRelevantTests` the coverage of the code the
+  deployment saves, with a warning for each class below 75%, and for
+  `RunLocalTests` the coverage of all of the org's own code. The tests run in
+  a transaction that is rolled back, so a failed test leaves the org as it
+  was and a `checkOnly` deployment keeps nothing. `RunRelevantTests` selects
+  the changed test classes, tests whose `@IsTest(testFor)` names a changed
+  class or trigger, tests within two dependency steps of a changed class,
+  tests doing DML on the object of a changed trigger or using a class that
+  does, and every test marked critical. As in Salesforce, an unknown `testLevel`, or `runTests` with a
+  level other than `RunSpecifiedTests`, fails the deploy request, and a
+  `runTests` name that names no test class is skipped.
 
 ### Fixes and performance
 
@@ -776,17 +867,21 @@
 - **Picklist values of a later API version stay hidden on cached runs.** A
   class saved at API 67.0 listed the `CalculationMatrix.UsageType` values
   first available at 68.0 when the run reused cached storage.
-- **A component defined by two packages, or by the source and a package, is
-  an error.** When two packages, or the source and a package, defined the
-  same custom field, global value set, label, validation rule, static
-  resource or other component in one namespace, a run kept one of the
+- **A component defined differently by two packages, or by the source and a
+  package, is an error.** When two packages, or the source and a package,
+  defined the same custom field, global value set, label, validation rule,
+  static resource or other component in one namespace, a run kept one of the
   definitions, chosen by the order the packages loaded, and reported nothing.
-  `aer test`, `aer exec` and `aer server` now stop before running any code
-  and list each such component with the packages that define it, even when
-  the definitions are the same, as they do for an Apex class declared twice.
-  `aer package create` reports a component that the package and one of its
-  dependencies both define, or that two dependencies define. The source
-  directories of a run are one unit and do not conflict with each other.
+  When the definitions differ, `aer test`, `aer exec` and `aer server` now
+  stop before running any code and list each such component as "defined more
+  than once with different definitions", with the packages that define it, as
+  they do for an Apex class declared twice. Components that are defined alike
+  are listed in a warning and the run goes on; a run that starts from the
+  cached state of an earlier run prints the warning too. A queue is listed as
+  the queue, without its list views unless they differ. `aer package create`
+  reports a component that the package being built and one of its
+  dependencies both define. The source directories of a run are one unit and
+  do not conflict with each other.
 - **`aer test` and `aer exec` exit codes tell failed tests from failed
   runs.** `aer test` exited with 1 both when a test failed and for most
   errors, and with 2 after a crash as for source that did not compile. It now
@@ -830,6 +925,38 @@
   the program instead of being loaded before the first test. A short test
   class no longer waits after its last method for a second VM it does not
   use. `aer deduce` and `aer package why` run faster and use less memory.
+  Each test no longer scans every field of the schema on its first describe
+  of an object, `aer test` loads unmanaged package files in parallel, a
+  package's inline SOQL is parsed faster at load, and reading a System enum
+  constant takes fewer lookups.
+- **Apex rejects `RecordTypeId` on an object with no record types.** A
+  reference to `RecordTypeId` or `RecordType` on such an object compiled and
+  failed only when it ran. As in sfapex, it now fails to compile with
+  "Field does not exist: RecordTypeId on Contact" in an SObject constructor,
+  "Variable does not exist: RecordTypeId" or "Variable does not exist:
+  RecordType" in Apex, and "No such column" or "Didn't understand
+  relationship 'RecordType'" in inline SOQL.
+- **`aer server` deploys only what `package.xml` lists and reports retrieves
+  as the org does.** A deployment saved components its `package.xml` did not
+  list and reported every component as changed. A class, trigger, object
+  child, label, workflow or sharing rule missing from `package.xml` now fails
+  with "Not in package.xml", other unlisted components are skipped, and a
+  component is reported as changed only when the deployment changes it. The
+  SOAP Metadata API answers `checkStatus`, which the force CLI polls deploys
+  and retrieves with, and a retrieve starts as `Queued`. In a namespaced org
+  a retrieve names the org's own components without the namespace and
+  accepts a member named either way, and a retrieve naming `packageNames`
+  fails with `INVALID_CROSS_REFERENCE_KEY`. `listMetadata` lists custom
+  permissions, global value sets and permission set groups, and a retrieved
+  global value set keeps its master label and sorted flag.
+- **`aer server` serves the REST API versions Salesforce does.** Versions
+  v31.0 through the latest and `latest` are served, v20.0 through v30.0
+  return `410 GONE`, and any other version is `404`. A SOAP login's
+  `userInfo` names the organization and the user's profile with 18-character
+  Ids.
+- **`User` has no `IsDeleted` field.** As in Salesforce,
+  `SELECT IsDeleted FROM User` fails, and a describe of `User` does not list
+  the field.
 
 ## v1.6.48 — 2026-12-17
 
