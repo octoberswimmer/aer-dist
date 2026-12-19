@@ -2,13 +2,13 @@ module aer
 
 go 1.27.4
 
-require github.com/octoberswimmer/aer v1.7.18
+require github.com/octoberswimmer/aer v1.7.19
 
 require (
 	bitbucket.org/creachadair/stringset v0.0.14 // indirect
 	codeberg.org/TauCeti/mangle-go v0.7.1-0.20261104072220-7a6928e88d86 // indirect
 	github.com/ForceCLI/force v1.20.0 // indirect
-	github.com/ForceCLI/force-md v0.80.0 // indirect
+	github.com/ForceCLI/force-md v0.81.2 // indirect
 	github.com/ForceCLI/inflect v0.0.0-20130829110746-cc00b5ad7a6a // indirect
 	github.com/adrg/xdg v0.5.3 // indirect
 	github.com/antlr4-go/antlr/v4 v4.13.1 // indirect
