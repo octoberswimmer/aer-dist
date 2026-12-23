@@ -958,6 +958,133 @@
   `SELECT IsDeleted FROM User` fails, and a describe of `User` does not list
   the field.
 
+## v1.6.49 — 2026-12-23
+
+- **`===` and `!==` compare references.** `===` compared numbers, Booleans
+  and Strings by value, so `(Object) 1 === (Object) 1` was true. As in sfapex,
+  the operators now compare references. Two reads of the same List element or
+  of the same field of a class return the same object, and each read of a
+  number, Date or Id field of a record returns a new object. `===` on two
+  primitives fails to compile.
+- **An overloaded method is selected by the static type of its arguments.**
+  `pick(values[0])` on a `List<Object>` that contains a String ran
+  `pick(String)`; as in sfapex, it runs `pick(Object)`. A stub call passing
+  `(Object) 'x'` was reported to the `StubProvider` as a call of the `String`
+  overload. A query, a child relationship or the `values()` of a Map passed
+  to a method with a record overload and an `Object` overload ran the
+  `Object` one; `take(account.Contacts)` now runs `take(Contact)`. For such
+  an argument the order is a list of the row's type, the record,
+  `List<Object>`, then `Object`.
+- **A record's `Type` field is a String in overload selection.** An
+  expression reading a field named `type` was treated as a `System.Type`, so
+  passing `opp.Type` to a method with `String` and `Type` overloads ran the
+  `Type` overload.
+- **A list of another object's records is not converted.** A
+  `Database.query()` of Account assigned to a Contact variable was stored in
+  the variable; it now raises `System.TypeException` ("Invalid conversion
+  from runtime type List<Account> to Contact"). A list declared
+  `List<SObject>` that contains Accounts raised "Invalid conversion from
+  runtime type List<Account> to List<Opportunity>" only when it was assigned
+  from a variable; a method result, a field, a list element, a cast, a
+  conditional, `clone()` and `Database.query()` are now checked too.
+- **Code that uses a list as a record does not compile.** aer accepted a cast
+  of a list variable to a record, a field access on a list variable
+  (`rows.LastName`), a path through a child relationship
+  (`a.Contacts.LastName`), and calls such as `rows.get('LastName')` and
+  `rows.add(1, new Contact(), 3)`. As in sfapex, only a query,
+  `Database.query()`, a child relationship or the `values()` of a Map is
+  converted to its one row, and a field of a child relationship can be
+  accessed only after `?.`, parentheses or a space before the dot.
+- **`Iterator` and `Iterable` conversions match sfapex.** An interface
+  extending `Iterable<T>` was rejected where an `Iterable<T>` is expected.
+  A cast of a List's `iterator()` to an `Iterator` of another type and an
+  assignment of an `Iterator<Account>` to an `Iterator<Object>` compiled;
+  both are now errors.
+- **In a nested class, a name that is both an enum and an instance field of
+  the enclosing class is the enum.** With `public enum Mode` and
+  `public Mode mode` in the enclosing class, `Mode.FAST` in a nested class
+  was evaluated as the field and raised `NullPointerException`. A bare type
+  name is resolved in the same order as in sfapex: an inner type of the class
+  and of the classes enclosing it, then of each superclass and the classes
+  enclosing it, then of the superclasses of the enclosing classes, and last a
+  top-level type.
+- **`Decimal.longValue()` returns a `Long`.** It returned an `Integer`, so
+  the result assigned to an `Object` was `instanceof Integer`, and a Decimal
+  above 2^53 lost its last digits: `9007199254740993.7` returned
+  `9007199254740994`.
+- **`String.format` leaves a placeholder with no argument unchanged.**
+  `String.format('a {0}', null)` returned `a null`; it now returns `a {0}`,
+  as in sfapex. A malformed pattern such as `{}` or `{0,bogus}` was
+  formatted or returned unchanged; it now raises `StringException`.
+- **`Type.isAssignableFrom` applies assignment conversions.**
+  `Long.class.isAssignableFrom(Integer.class)` was false. Integer to Long and
+  the other implicit conversions of an assignment are now applied, to List
+  elements and Map values as well, and a `Map<String, Integer>` is
+  `instanceof Map<String, Long>`.
+- **`Type.forName` returns null for an SObject with an unknown qualifier.**
+  `Type.forName('Invalid.Class.Name')` returned the Name object and
+  `Type.forName('System.Account')` returned Account. As in sfapex, an SObject
+  is found only by its simple name, by `Schema.<name>`, or, for a custom
+  object, by its namespace and local name (`ns.Widget__c`).
+  `Type.forName('Schema.Account')` now equals `Account.class`,
+  `Schema.Location.class.newInstance()` creates a Location record instead of
+  a `System.Location`, `Type.forName('List<Bogus>')` is null, and
+  `Type.forName('Iterable<String>')` is the `System.Iterable` Type instead of
+  null. `String.valueOf(List<Object>.class)` is `List<ANY>`, and
+  `Type.forName('ANY')` now returns the Object type. `String.valueOf` of a
+  Set that contains the Type of an inner class is `{Outer.Inner}`; it was
+  `{Outer$Inner}`.
+- **`Test.createStub` raises `TypeException` for a class sfapex cannot
+  stub.** That is a class with a non-private instance method whose signature
+  uses `Exception` or a generic interface, or with an instance method that has
+  no access modifier. aer created the stub.
+- **The maps returned by `Schema.getGlobalDescribe()` and `fields.getMap()`
+  are read-only.** `put` on either raises "System.FinalException: Collection
+  is read-only". `String.valueOf` of a describe result lists the values of
+  its getters. `System.assertEquals` of a describe result and a token, each
+  assigned to an `Object` variable, passed; it now raises `TypeException`.
+  `SObjectType.Account` is a `DescribeSObjectResult`, so assigning it to an
+  `SObjectType` variable fails to compile.
+- **A dynamic SOQL bind name can contain `$`.** `Database.queryWithBinds`
+  failed with "unexpected token: '$'" on a bind such as `:var$0`. As in
+  sfapex, the value comes from the `bindMap` key `var$0`.
+- **Field lengths are counted in UTF-16 code units.** DML counted characters,
+  so an 80-character field accepted 80 emoji, which sfapex rejects with
+  `STRING_TOO_LONG` because each emoji is two code units, the unit
+  `String.length()` returns. `EventBus.publish` counted UTF-8 bytes, so a
+  Long Text Area field of length 32,768 rejected 10,923 euro signs.
+  `AllowFieldTruncation` cut at a byte offset, which removed too much text
+  and could leave part of a character. As in sfapex, the value quoted in a
+  `STRING_TOO_LONG` message contains a decimal character reference such as
+  `&#128512;` in place of each character above U+FFFF.
+- **Field history is written for lookup changes and record creation.**
+  Changing a tracked lookup failed with
+  `INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST` ("bad value for restricted
+  picklist field"). The history row's `Field` is now the relationship name
+  for a standard lookup, such as `Owner`, and the API name for a custom
+  lookup, and the `Field` picklist has the same values. As in sfapex,
+  inserting a record on an object with history enabled writes a history row
+  with `created` in `Field` and no values.
+- **A flow receives the unchanged input values of a custom screen
+  component.** An attribute reached the flow only when the component
+  dispatched a `FlowAttributeChangeEvent`, so a value the flow passed in was
+  null after the screen unless the user changed it. On Next or Finish, the
+  flow now receives the input value of each attribute that a visible
+  component did not change. The changes a component dispatched are applied
+  again when its screen is shown after a validation error or Previous.
+- **`aer server` reports a loaded package as licensed.**
+  `UserInfo.isCurrentUserLicensed('<namespace>')` returned false for a
+  package loaded with `--package`; it now returns true, as under `aer test`.
+  With a PostgreSQL `--db`, a job queued while a batch job ran waited for the
+  batch to end; it now starts when a worker is free.
+- **`aer lsp` loads the project of the opened file.** When the editor's
+  workspace root contains several checkouts and has no `sfdx-project.json`
+  or `package.xml`, aer loaded every checkout and ignored their
+  `sfdx-project.json` files; it now uses the nearest directory above the
+  opened file that has one. A class opened from a directory that
+  `sfdx-project.json` does not list as a package directory, such as a
+  separate test tree, is checked with the classes and objects beside it.
+
 ## v1.6.48 — 2026-12-17
 
 - **`aer package create` packages classes that use `'''` text blocks.**
