@@ -31,21 +31,23 @@
   user cache directory (or `AER_PACKAGE_DIR`), and stops when `aer.lock` does
   not match `aer.yaml`. `aer package publish` takes a
   `.pkg` file and a `name:tag` and refuses to move an existing tag without
-  `--overwrite`; `aer package update`, `pull`, `deps` and `login` complete
-  the set, and `aer cache prune`, `clean` and `info` cover the downloaded
-  packages. `aer package update` prints only the packages whose locked build
-  or tag changed, and the packages it added to or removed from `aer.lock`.
-  `aer package update <name>@sha256:<digest>` (or
-  `<name>:<tag>@sha256:<digest>`) locks an earlier build of the tag
-  `aer.yaml` declares, such as a build of `latest` that a later publish
-  replaced; a build the tag does not name now requires `--force`. The build
-  stays locked until `aer package update` is run for the package again.
-  A package built by `aer package mock` is published the same way.
-  A workspace names the package it builds in the `package:` section of
-  `aer.yaml`, and `aer package name` prints that name, so a build workflow
-  can publish the package under it. `aer package --help` lists the commands
-  that work on `.pkg` files and the commands that use a registry under
-  separate headings.
+  `--overwrite`; `aer package update`, `pull`, `deps`, `login` and `logout`
+  complete the set, and `aer cache prune`, `clean` and `info` cover the
+  downloaded packages. When a registry refuses access, the error says whether
+  credentials are missing or were refused and gives the `aer package login`
+  command to run. `aer package install`, `update` and `get` show their progress
+  while they resolve and download packages. `aer package update` prints only
+  the packages whose locked build or tag changed, and the packages it added to
+  or removed from `aer.lock`. `aer package update <name>@sha256:<digest>` (or
+  `<name>:<tag>@sha256:<digest>`) locks an earlier build of the tag `aer.yaml`
+  declares, such as a build of `latest` that a later publish replaced; a build
+  the tag does not name now requires `--force`. The build stays locked until
+  `aer package update` is run for the package again. A package built by `aer
+  package mock` is published the same way. A workspace names the package it
+  builds in the `package:` section of `aer.yaml`, and `aer package name`
+  prints that name, so a build workflow can publish the package under it. `aer
+  package --help` lists the commands that work on `.pkg` files and the
+  commands that use a registry under separate headings.
 - **Unmanaged packages can depend on each other.** Org-dependent unlocked
   packages have no namespace and often reference each other in cycles. A
   `package:` section in `aer.yaml` with `unmanaged: true`, or
@@ -53,9 +55,12 @@
   under any file name, type checked together with its unmanaged dependencies.
   A dependency cycle is allowed when every package in it is unmanaged.
   `aer server` and `aer check` load the unmanaged packages `aer.lock` pins.
-  When two unmanaged packages, or a package and source, declare a class of
-  the same name, the error names each package by the name and tag `aer.lock`
-  pins it from, or by its package file, and a class of source by its file.
+  When two unmanaged packages, or a package and source, declare the same
+  class, interface, enum or trigger with the same code, whitespace and
+  comments aside, one copy is loaded and a warning lists it. When the code
+  differs, the run fails, and the error for a class gives each package by the
+  name and tag `aer.lock` pins it from, or by its package file, and a class of
+  source by its file.
 - **`aer test --chaos` runs tests under other time zones, locales, clocks and
   dates.** Each selected test class runs once with the configured settings
   and once in each of 25 scenarios: seven time zones, six locales (including
@@ -421,9 +426,10 @@
   header show the active theme, and clicking its name lists the themes in
   source to choose from.
 - **`aer package why` lists the components of a dependency that source
-  uses.** `aer package why ghcr.io/acme/core force-app` prints each component
-  of the dependency the source uses, each component that uses it, the
-  relationship between them, and the file and lines of the use: each call and
+  uses.** `aer package why ghcr.io/acme/core force-app` lists the components
+  of the dependency the source uses, and then prints each use as a sentence,
+  such as "Importer.regionCode calls AccountSelector.inYear (line 3)", under
+  the file of the component that uses it. The lines are those of each call and
   each read or write of an SObject field. A dependency pinned in `aer.lock`
   may be named by the last segment of its name (`core`). `--from` prints the
   uses of another locked package instead, and `--from <name>:<tag>` reads
@@ -537,6 +543,83 @@
   does, and every test marked critical. As in Salesforce, an unknown `testLevel`, or `runTests` with a
   level other than `RunSpecifiedTests`, fails the deploy request, and a
   `runTests` name that names no test class is skipped.
+- **`aer server` serves Lightning Out.** A page on another site can show the
+  server's components. `/lightning/lightning.out.js` is the Lightning Out
+  (Beta) library, with `$Lightning.use` and `$Lightning.createComponent`, for
+  Aura and Lightning web components.
+  `/lightning/lightning.out.latest/index.iife.prod.js` is the Lightning Out 2.0
+  library, which follows version 2.2.8 of Salesforce's:
+  `<lightning-out-application>` starts a session from `frontdoor-url` or uses
+  the browser's session with `org-url`, and each component it lists becomes an
+  element whose attributes, custom properties and events pass to and from the
+  component. `design-system="none"` renders the components without SLDS.
+  `LightningOutApp` metadata loads from source, and an app's allowed domains
+  limit which sites can show its components. Experience Cloud sites
+  (`site-prefix`) are not supported.
+- **Pages on other origins can call `aer server`.** `CorsWhitelistOrigin`
+  metadata loads from source, and the REST, Tooling, Apex REST, Bulk and OAuth
+  endpoints answer an allowlisted origin with an org's CORS headers.
+  `/services/oauth2/singleaccess` returns a frontdoor URL that can be used
+  once, within a minute, `/secur/logout.jsp` ends a browser session, and the
+  authorization code flow checks the PKCE `code_verifier`.
+- **Visualforce pages can call `@RemoteAction` methods.** In `aer server`, a
+  page whose controller, extensions or components declare remote actions gets
+  the remoting library, and its script calls an action as
+  `Class.method(args, callback)` or through
+  `Visualforce.remoting.Manager.invokeAction` with
+  `{!$RemoteAction.Class.method}`, which rendered blank. Arguments, results
+  and errors are converted as in Salesforce: a Date arrives as milliseconds, a
+  record has no `attributes`, and a Date or Datetime parameter is refused. Each
+  call runs in its own transaction as the session's user, and a `@ReadOnly`
+  action can query 1,000,000 rows and runs no DML.
+- **Visualforce pages render the global variables Salesforce provides.**
+  `$User`, `$Organization`, `$Profile`, `$CurrentPage`, `$System` and
+  `$ObjectType` rendered empty, and `URLFOR($Action.Account.New)` failed the
+  page. These, and `$UserRole`, `$Setup`, `$CustomMetadata`, `$Permission`
+  and `$Site`, now render the org's values. `URLFOR` with `$Action` gives the
+  classic URL Salesforce gives, and `aer server` answers that URL, opening the
+  Lightning page of a record or object. A global or field that does not exist
+  fails the page with "Field $Bogus.x does not exist. Check spelling." instead
+  of rendering nothing.
+- **Visualforce pages name components by namespace.** A page can name a
+  component of its own namespace `<ns:Name>` as well as `<c:Name>`, and a
+  component of an installed package `<pkg:Name>`, which runs with the
+  package's controller and components. As in Salesforce, a page or component
+  that names another namespace's component that is not `access="global"` is
+  invalid metadata.
+- **`aer server` serves the Console Integration Toolkit.** A Visualforce page
+  that loads `/support/console/{version}/integration.js` can open, focus, list
+  and close the workspace tabs and subtabs of a console app, from a Visualforce
+  tab, a record page component or a quick action. Outside a console app the
+  methods fail as Salesforce's do. A record the app's workspace mappings place
+  under a parent opens as a subtab of the parent's tab, and Setup pages open in
+  the Setup app.
+- **`aer server` answers more of the UI API.** `object-info` (single and
+  batch), `picklist-values` and `records` are served along with `list-ui` and
+  `list-records`. Records can be read by fields or layout, singly, in a batch or
+  with pages of their child relationships, and created, updated and deleted,
+  including `POST records/batch` and an update with `If-Unmodified-Since`.
+  Reads respect the user's sharing and field access, and saves run triggers,
+  flows and validation rules.
+- **Lightning components can be deployed to `aer server`.** A Metadata API
+  deployment applies Lightning web components, Aura bundles,
+  `LightningOutApp` and `CorsWhitelistOrigin` components, and a retrieve
+  returns them. A deployed component replaces the source component of the same
+  name until the server stops. With `--watch`, editing any file of an Aura
+  bundle reloads the bundle.
+- **Screen flows show record fields and run Roll Back Records.** In
+  `aer server`, a screen field taken from a record variable renders with the
+  object field's label, picklist values, dependent values and required setting,
+  and the submitted value is written to the record. Geolocation, address, time,
+  encrypted and formula fields are shown as unsupported. A Roll Back Records
+  element undoes the records saved since the last screen.
+- **Apex in `aer server` can call the server's own API.** With
+  `--allow-callouts`, Apex that called the REST or SOAP API of the server it
+  ran in waited until the callout timed out. The call now completes, and later
+  queries in the same Apex return the records it saved. A callout to
+  `URL.getOrgDomainUrl()` needs no Remote Site Setting, and the API accepts the
+  session `UserInfo.getSessionId()` returns in anonymous Apex, Apex REST and
+  asynchronous jobs.
 
 ### Fixes and performance
 
@@ -957,6 +1040,63 @@
 - **`User` has no `IsDeleted` field.** As in Salesforce,
   `SELECT IsDeleted FROM User` fails, and a describe of `User` does not list
   the field.
+- **A flow condition "Is Changed" equal to false is evaluated.** A
+  record-triggered flow's `$Record.Site` Is Changed `false` condition was
+  evaluated as Is Changed `true`, so the outcome ran when the field had changed
+  and not when it was unchanged.
+- **A callout after starting a job is refused.** A callout made after
+  `System.enqueueJob` or `Database.executeBatch` in the same transaction was
+  sent. As in sfapex, it raises `CalloutException` "You have uncommitted
+  work pending. Please commit or rollback before calling out".
+- **Visualforce pages read static and inherited controller properties.** A
+  static property rendered empty, and so did a property of the controller's
+  superclass inside a function such as `UPPER`. Both now render their values.
+- **An exception in a Visualforce controller's constructor fails the page.**
+  The page rendered with its merge fields empty.
+- **Child relationships render on a standard controller page.** An
+  `<apex:repeat>` over `{!Account.Contacts}` rendered no rows in `aer server`.
+  It now renders the record's children, and `first` and `rows` select which.
+- **Element ids inside Visualforce components match Salesforce's.** The
+  component's own tag now counts as a level of the id, so an element that was
+  `j_id0:j_id1:op` is `j_id0:j_id1:j_id2:op`.
+- **`UserInfo.getUiThemeDisplayed()` returns the Lightning theme.** On a
+  Visualforce page shown inside Lightning Experience, it and `getUiTheme()`
+  return `Theme4d`, or `Theme4u` in a console app. They returned `Theme3`.
+- **Methods in an anonymous block read its variables in a namespace.** With
+  `aer exec --default-namespace`, a method declared in the block read the
+  block's variables as null, and so did an argument passed from one.
+- **An error from a validation rule on the record lists no fields.**
+  `Database.Error.getFields()` had one empty element for a rule whose error is
+  shown at the top of the page; the list is now empty.
+- **`FieldSetMember.getDbRequired()` is true for fields that cannot be null.**
+  It was false for a field such as `CreatedDate`. It is false for a checkbox.
+- **`ContentDocumentLink.LinkedEntityId` describes every object it can
+  reference.** `getReferenceTo()` left out custom objects, `EmailMessage`,
+  `CollaborationGroup`, `Entitlement`, `ServiceContract` and
+  `ContractLineItem`.
+- **A flow that names a Person Account field enables Person Accounts.** A flow
+  reading `$Record.PersonEmail` or a `__pc` field ran without the Person
+  Account fields unless something else in the source enabled them.
+- **Read Account requires Read Contact in an org with Person Accounts.** As in
+  Salesforce, inserting, updating or deleting `ObjectPermissions` rows outside a
+  test so that a permission set has Read Account without Read Contact fails with
+  `FIELD_INTEGRITY_EXCEPTION` "Permission Read Account depends on permission(s):
+  Read Contact", and `aer server` refuses to deploy such a permission set or
+  profile.
+- **An active flow with a screen that hides both Back and Finish is
+  rejected.** As a deploy does, aer reports "You can set either allowFinish or
+  allowBack to false, but not both." `--skip-errors` leaves the flow out.
+- **A Visualforce quick action without a width is invalid metadata.** aer
+  reports "Required fields are missing: [Width]", as a deploy does.
+- **The APIs of `aer server` no longer accept the browser's session cookie.**
+  As in an org, the REST, Tooling, Apex REST, Bulk, user info and CometD
+  endpoints read the session from the `Authorization` header, the
+  `X-Sfdc-Session` header or `access_token`. A REST request without a session
+  gets `401` with the error code `INVALID_SESSION_ID`; the error had a format
+  of aer's own.
+- **`aer server` pages load without network access.** Lightning web component
+  previews and the server's own pages loaded the LWC engine, the syntax
+  highlighter and fonts from public sites. They are now part of `aer`.
 
 ## v1.6.49 — 2026-12-23
 
