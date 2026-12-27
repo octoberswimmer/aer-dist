@@ -620,6 +620,15 @@
   `URL.getOrgDomainUrl()` needs no Remote Site Setting, and the API accepts the
   session `UserInfo.getSessionId()` returns in anonymous Apex, Apex REST and
   asynchronous jobs.
+- **`aer test` reports skipped tests.** When a run skips tests, its totals
+  end with their number, as in "Ran 1 tests: 1 passed, 0 failed, 1 skipped",
+  and the `test.summary` event of `--json` carries it as `skipped`. The
+  count includes the tests that `--filter`, `--filter-path` or `--skip` did
+  not select and the tests of the classes `--skip-errors` left out.
+- **`aer server` serves records by external ID.** The REST resource
+  `/sobjects/<object>/<field>/<value>` reads a record by an external ID field
+  with `GET` and `HEAD`, upserts it with `PATCH` and deletes it with
+  `DELETE`.
 
 ### Fixes and performance
 
@@ -964,7 +973,9 @@
   the queue, without its list views unless they differ. `aer package create`
   reports a component that the package being built and one of its
   dependencies both define. The source directories of a run are one unit and
-  do not conflict with each other.
+  do not conflict with each other. With `--skip-errors`, `aer test` and
+  `aer exec` leave out every definition of such a component, and the fields
+  and Apex that use it, and list it in the warning about ignored metadata.
 - **`aer test` and `aer exec` exit codes tell failed tests from failed
   runs.** `aer test` exited with 1 both when a test failed and for most
   errors, and with 2 after a crash as for source that did not compile. It now
@@ -1097,6 +1108,77 @@
 - **`aer server` pages load without network access.** Lightning web component
   previews and the server's own pages loaded the LWC engine, the syntax
   highlighter and fonts from public sites. They are now part of `aer`.
+- **`Test.stopTest()` runs asynchronous jobs in sfapex's order.** It ran
+  the pending jobs in the order they were enqueued, and ran each batch job's
+  `start()`, `execute()` and `finish()` before the next job. As in
+  sfapex, future methods now run first, in the order they were called, and
+  the other jobs follow in the order they were enqueued. A batch job's scopes
+  run after the jobs waiting when its `start()` finishes, and its `finish()`
+  after the jobs waiting when the scopes finish, so two batch jobs run
+  `start()`, `start()`, `execute()`, `execute()`, `finish()`, `finish()`.
+- **A scheduled job that throws in `Test.stopTest()` stays scheduled.** A test
+  that caught the exception `Test.stopTest()` threw and then aborted the job
+  still failed. As in sfapex, the job runs again when the test method
+  returns, and that run fails the test unless the test aborted the job.
+- **Batch scopes leave out null elements.** A batch job whose `start()`
+  returns an Iterable ran scopes that held its null elements, and ran a scope
+  for an Iterable that held only nulls. The null elements are now left out, and
+  no scope runs when none remain.
+- **Exceptions built by a constructor of their own have the default message.**
+  For an exception class that declares a constructor, `new OrderException(2)`
+  had a null `getMessage()` and `new OrderException('label', 2)` took
+  `'label'` as its message. As in sfapex, such an exception has the
+  message `Script-thrown exception` and no cause until the constructor sets
+  them; only the constructors every exception inherits read their arguments as
+  the message and the cause.
+- **Trigger coverage counts the methods and classes a trigger declares.** The
+  declaration line of a method declared in a trigger, and the lines of a class
+  declared in a trigger, were left out of the trigger's coverage. As in
+  sfapex, they are now locations of the trigger, covered when they run.
+- **SOQL binds of records a lookup cannot hold fail to compile.** As in
+  sfapex, binding a list or set of records to a lookup that cannot point to
+  their object reports "Invalid bind expression type of Contact does not match
+  domain of foreign key", binding them to the `Id` field of another object
+  reports "Invalid bind expression type of Contact for Id field of SObject
+  Account", and binding a variable declared `SObject` with `=` to an Id field
+  reports "Invalid bind expression type of SObject for column of type Id".
+- **Future methods refuse collections of collections as parameters.** A
+  parameter such as `Map<String, List<Integer>>` compiled. As in sfapex,
+  it now reports "Future methods do not support parameter type of
+  Map<String,List<Integer>>", and each such parameter of a method is reported.
+- **An upsert fails when its external ID matches two records.**
+  `Database.upsert` by an external ID field that is not unique succeeded when
+  two stored records had the value. It now fails with `DUPLICATE_EXTERNAL_ID`
+  "<field label>: more than one record found for external id field: [<Ids>]",
+  as in sfapex.
+- **Task and Event share the field permissions of the fields both have.** An
+  org stores one permission for a field such as `Type`, `Description` or a
+  custom Activity field as a `FieldPermissions` row on each object. Granting
+  `Event.Type`, in a permission set file or with DML, left `Task.Type`
+  without access. Inserting, updating or deleting one row now writes the other,
+  a second row for a field fails with `DUPLICATE_VALUE`, and a filter on
+  `FieldPermissions.Field` compares fields: `Field = 'Task.Type'` matches the
+  `Type` rows of every object. Task and Event now have the
+  `IsVisibleInSelfService` field.
+- **A permission set that repeats another's name and label fails on the
+  label.** The insert failed with `DUPLICATE_DEVELOPER_NAME`; it now reports
+  `DUPLICATE_MASTER_LABEL` on `Label`, as Salesforce does.
+- **The REST and Bulk APIs of `aer server` apply the session user's access.**
+  The `query` and `queryAll` resources ran as the server's default user in
+  system mode, the `describe` resource listed every field, a record `GET` read
+  in system mode, and REST creates, updates, upserts and deletes and Bulk API
+  1.0 and 2.0 jobs checked only whether a field was createable or updateable.
+  Each now applies the user's object permissions, field permissions and
+  sharing. A query reports an object the user cannot read with `INVALID_TYPE`
+  and a field with `INVALID_FIELD`, `FIELDS()` leaves out the fields the user
+  cannot read, and `WITH SECURITY_ENFORCED` is a `MALFORMED_QUERY`. A describe
+  or record read leaves out the fields the user cannot read, and a record the
+  user cannot read is `NOT_FOUND`. A write the user has no access for fails
+  with the error code and message Salesforce returns. An upsert matches only
+  the records the user can read, and an upsert by a field that is not unique
+  requires View All on the object. Remote Objects on Visualforce pages report
+  Salesforce's error messages, and a `JSON_PARSER_ERROR` gives the field's
+  type and the position of the member in the body.
 
 ## v1.6.49 — 2026-12-23
 
