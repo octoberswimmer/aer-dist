@@ -1180,6 +1180,100 @@
   Salesforce's error messages, and a `JSON_PARSER_ERROR` gives the field's
   type and the position of the member in the body.
 
+## v1.6.50 — 2026-12-28
+
+- **`JSON.deserializeUntyped` and `JSONParser` raise `JSONException` for
+  numbers out of range.** `JSON.deserializeUntyped` returned a Decimal for a
+  whole number larger than the largest `Long` and for a number such as
+  `1e9999999999`, and `JSONParser.getDecimalValue()` on `1e9999999999`
+  stopped the run with an error Apex could not catch. As in sfapex, both now
+  raise `System.JSONException` with sfapex's message and location, such as
+  "Exponent overflow. at [line:1, column:2]". `JSON.deserialize` and
+  `JSONParser` convert a number to the target type as sfapex does.
+- **A number field can hold a NaN or infinite Double.** `put()` and JSON can
+  store `Double.NaN` or an infinite Double in a number field. As in sfapex,
+  reading such a value from the field, or passing it where a Decimal is
+  expected, raises `System.MathException`. DML checks field values before any
+  trigger runs and again after each before trigger, before triggers see a
+  number as a Decimal with the field's scale and a text value already
+  trimmed, and a field default is stored without a range check. The error for
+  a number too large for its field prints the number as sfapex does.
+- **A number field without decimal places keeps the scale of the saved
+  value.** For a custom number, currency or percent field with no decimal
+  places, `Trigger.old` now reads `2.0` for a value saved as `2.0`, as in
+  sfapex. A query returns `2`.
+- **An exception thrown by a trigger fails the records of its chunk.** As in
+  sfapex, when a trigger throws during DML on more than 200 records, the
+  `DmlException` lists every row of the chunk of 200 the trigger ran for,
+  and the triggers of the other chunks still run. The error of each record is
+  the one `addError()` added to it or the exception, as sfapex reports it for
+  each DML operation. An undelete of records of several objects restores them
+  in the order sfapex does.
+- **Code coverage counts the same lines as sfapex.** A field token read from
+  an object name (`Account.Name` passed as a `SObjectField`) is no longer
+  counted as a line. The line of the opening brace of a `for`, for-each or
+  `while` body is counted, and covered only when the body runs, and a
+  `catch` clause is counted on the line of its body's opening brace.
+- **More errors match sfapex.** A `GROUP BY` on a field that cannot be
+  grouped raises the uncatchable `System.UnexpectedException`, and no
+  `finally` block runs for an exception Apex cannot catch. An ordering
+  comparison with a `null` literal (`x < null`) and a Decimal argument for a
+  Double parameter of a standard library method fail to compile.
+- **A query locator on a query with `OFFSET` returns no rows.** As in sfapex,
+  `Database.getQueryLocator` accepts a query with `OFFSET`, even
+  `OFFSET 0`, but the locator returns no rows, a `StandardSetController`
+  built on it has no records, and `Limits.getQueryLocatorRows()` counts
+  none. A batch job whose `start()` returns such a locator fails with
+  `System.UnexpectedException`. `FOR UPDATE` combined with `OFFSET` is
+  rejected. `Database.executeBatch` raises `System.AsyncException` and
+  `System.enqueueJob` raises `System.SerializationException` for a job
+  whose state holds a `Database.QueryLocator` or a `System.Savepoint`, a
+  `Database.Stateful` batch that keeps one fails after that phase, and a test
+  that schedules such a job fails with `System.SerializationException`, even
+  when the job was aborted. The stack trace of a test failed by
+  `Assert.fail` starts with "External entry point".
+- **`Database.getQueryLocator` and cursors refuse queries sfapex refuses.**
+  `getQueryLocator` raises `QueryException` for a query with `FOR UPDATE`
+  ("You cannot lock records in Batch Apex using FOR UPDATE"), a `COUNT()`
+  query ("use countQuery() for [select count()...] queries") and an aggregate
+  query that returns rows. `Database.getCursor` and
+  `Database.getPaginationCursor` refuse aggregate queries and `FOR UPDATE`.
+  An inline aggregate query passed to the one-argument `getQueryLocator`
+  fails to compile, and so do `ORDER BY` and a `COUNT()` query combined
+  with `FOR UPDATE`; in dynamic SOQL these raise `QueryException`. A field
+  the object does not have in `GROUP BY` was ignored; it is now reported as
+  "No such column". An Id passed as the query string of `Database.query`,
+  `countQuery`, `getQueryLocator`, the cursor methods and their `WithBinds`
+  variants raised an error Apex could not catch.
+- **Grouped and aggregate `FOR UPDATE` queries run on PostgreSQL.** With a
+  PostgreSQL `--db`, a query with `GROUP BY` or an aggregate function that
+  ends in `FOR UPDATE` failed with "FOR UPDATE is not allowed with GROUP BY
+  clause". It now runs, as in sfapex.
+- **Maps and Sets call `equals()` on the same key as sfapex.** A Map
+  lookup (`get()`, `containsKey()`, `remove()`, `put()`) calls
+  `equals()` of the argument. Once `keySet()`, `values()`, `toString()`,
+  `hashCode()` or `equals()` has been called on the Map, or it has been
+  rendered as text or compared with another Map, it calls `equals()` of each
+  key it holds instead, as do its clones and copies. A Set does the same once
+  it has been rendered as text. aer always called the argument's `equals()`,
+  so a lookup returned the wrong result when the keys' `equals()` methods
+  disagreed.
+- **A session-activated permission set group's summary permission set
+  requires activation.** For a permission set group inserted with
+  `HasActivationRequired` true, the summary permission set now has
+  `HasActivationRequired` true and `Type` Session, as in sfapex.
+  `<hasActivationRequired>` in permission set group source is read, and only
+  the first update that changes a group's `HasActivationRequired` is
+  applied, as in sfapex.
+- **`Integer`, `Long` and `Decimal` `valueOf` read Unicode digits.**
+  `Integer.valueOf('\u0663\u0660')`, 30 in Arabic-Indic digits, raised a
+  `TypeException` although `isNumeric()` returned true; it now returns 30,
+  as in sfapex. `isNumeric()`, `isAlpha()`, `isWhitespace()`,
+  `isAllUpperCase()` and the other String character tests classify
+  characters as sfapex does: characters above U+FFFF fail every test, the
+  no-break spaces are not whitespace, and `isNumericSpace()` accepts only
+  U+0020 as a space.
+
 ## v1.6.49 — 2026-12-23
 
 - **`===` and `!==` compare references.** `===` compared numbers, Booleans
