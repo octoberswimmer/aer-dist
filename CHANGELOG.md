@@ -1179,6 +1179,16 @@
   requires View All on the object. Remote Objects on Visualforce pages report
   Salesforce's error messages, and a `JSON_PARSER_ERROR` gives the field's
   type and the position of the member in the body.
+- **Debug sessions of the js/wasm build stop when the page ends them.** A
+  debug session started with `aerDebugStart` or `aerDebugExec` that the page
+  ended before sending `configurationDone` left its run waiting, so the next
+  debug session never started. A session ended while aer loaded the sources
+  and built the org stopped only after the current loading step finished.
+  Such a session now ends its run, loading stops at the next class, batch of
+  schema statements or metadata record, and `aerDebugSend` no longer waits
+  for a run that has not started. Evaluating a method call on a frame
+  variable, such as `prices.size()`, no longer builds the schema of every
+  feature first.
 
 ## v1.6.50 — 2026-12-28
 
