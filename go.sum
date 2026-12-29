@@ -735,8 +735,8 @@ github.com/ncruces/go-strftime v1.0.0/go.mod h1:Fwc5htZGVVkseilnfgOVb9mKy6w1naJm
 github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e/go.mod h1:zD1mROLANZcx1PVRCS0qkT7pwLkGfwJo4zjcN/Tysno=
 github.com/nxadm/tail v1.4.4 h1:DQuhQpB1tVlglWS2hLQ5OV6B5r8aGxSrPc5Qo6uTN78=
 github.com/nxadm/tail v1.4.4/go.mod h1:kenIhsEOeOJmVchQTgglprH7qJGnHDVpk1VPCcaMI8A=
-github.com/octoberswimmer/aer v1.7.22 h1:RqhTdw8SK8g7TULUzrEdTYMriqiPsaFT5DLc6RRLsEA=
-github.com/octoberswimmer/aer v1.7.22/go.mod h1:J+4YNeC0Zby/v/n3HtIlIJry0AGklFLnUTZCNRUnOzg=
+github.com/octoberswimmer/aer v1.7.23 h1:0VlKKFvp7x01KS4otV7USFecqd5WqFZZgF4YuT978Ck=
+github.com/octoberswimmer/aer v1.7.23/go.mod h1:J+4YNeC0Zby/v/n3HtIlIJry0AGklFLnUTZCNRUnOzg=
 github.com/octoberswimmer/antlr/v4 v4.13.1-octoberswimmer.5 h1:3KwJogAJaFPJMQDOoX1gkhVodLIw4feK+PlurEy6k4I=
 github.com/octoberswimmer/antlr/v4 v4.13.1-octoberswimmer.5/go.mod h1:pHLfGz+l3a2OKxb2g1xTnLaOE4NvC9rX7AfzTCOyUVM=
 github.com/octoberswimmer/apexfmt v0.71.0 h1:PGuimcB3Ngwpfom9wodjK4ozS9mQ5UStPOFtXesVPVg=
