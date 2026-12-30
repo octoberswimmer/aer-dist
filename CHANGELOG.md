@@ -1190,6 +1190,34 @@
   variable, such as `prices.size()`, no longer builds the schema of every
   feature first.
 
+## v1.6.52 — 2026-12-30
+
+- **A record inserted from `clone()` stays a clone until its transaction
+  ends.** As in sfapex, a later update, delete or undelete of the record in
+  the same transaction is the save of a clone in its triggers (`isClone()`,
+  `getCloneSourceId()`), whichever instance the save is given. aer treated
+  the save as a clone only when it was given the instance `clone()`
+  returned, so an update of a queried copy, of a new instance with the
+  record's Id, or in a Queueable that `Test.stopTest` runs saved the record
+  as an ordinary one.
+- **Duplicate rules run when a roll-up summary updates its parent.** Saving
+  a child of a roll-up summary updates the parent, and as in sfapex the
+  parent's duplicate rules run on that update. A rule whose matching rule
+  has a State item runs on every update, even one that changes none of its
+  fields, and compares the records of one update call with each other, so
+  inserting a child of an account that already has a duplicate fails with
+  `DUPLICATES_DETECTED` on the child's row and rolls the child back. aer
+  saved the child. `DuplicateRuleHeader.allowSave` applies to the roll-up
+  update and to the updates a record-triggered flow makes during the save.
+- **The Street matching method compares the parts of a street.** It scores
+  the street number, name, suffix and suite separately. It compared whole
+  addresses, so two addresses that differed only in the street number
+  matched.
+- **After triggers and after-save flows read saved state and country
+  names.** When a save supplied only the state or country code, they read a
+  blank name, and after an update of the code they read the old name. They
+  now read the names and codes the save stored.
+
 ## v1.6.51 — 2026-12-30
 
 - **Async jobs refuse callouts they may not make.** As in sfapex, a callout
