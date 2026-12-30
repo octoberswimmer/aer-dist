@@ -2,7 +2,7 @@ module aer
 
 go 1.27.4
 
-require github.com/octoberswimmer/aer v1.8.0-beta.2
+require github.com/octoberswimmer/aer v1.8.0-beta.3
 
 require (
 	bitbucket.org/creachadair/stringset v0.0.14 // indirect
