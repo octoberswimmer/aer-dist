@@ -1190,6 +1190,78 @@
   variable, such as `prices.size()`, no longer builds the schema of every
   feature first.
 
+## v1.6.51 — 2026-12-30
+
+- **Async jobs refuse callouts they may not make.** As in sfapex, a callout
+  from a `@future` method without `callout=true` or from a Queueable that
+  does not implement `Database.AllowsCallouts` raises
+  `System.CalloutException`, and a callout from a Schedulable's `execute`
+  raises `System.CalloutException`: "Callout from scheduled Apex not
+  supported." A batch that does not implement `Database.AllowsCallouts` has
+  a callout limit of 0: `Limits.getLimitCallouts()` returns 0, and its first
+  callout raises the uncatchable `System.LimitException: Too many callouts:
+  1`. A Queueable's Finalizer may make callouts whether or not the Queueable
+  could. `Http.send` of a request without an endpoint raises
+  `System.CalloutException: Endpoint can not be null`.
+- **Async jobs outside a test run in transactions of their own.** A future
+  method, a Queueable, a scheduled job and each phase of a batch job start
+  with the initial values of static variables, as in sfapex, instead of the
+  values left by the transaction that queued them or by an earlier phase.
+  When a Queueable fails, its DML and the platform events it published are
+  rolled back before its Finalizer runs, and the Finalizer's own work is
+  kept, so a job the Finalizer enqueues now runs. The work of a Finalizer
+  that throws is rolled back. In a test, async jobs still run within the
+  test's transaction.
+- **`aer exec` delivers platform events published by anonymous Apex.** Such
+  events never reached their subscriber triggers. They are now delivered
+  after the block commits, each delivery in a transaction of its own, before
+  the queued async jobs run, and again whenever the triggers or jobs publish
+  more events.
+- **A failed batch scope is written to the debug log.** When a batch's
+  `execute()` throws, the log reads "Async job <Id> scope <n> of <total>
+  failed:" followed by the exception's type, message and stack trace.
+- **Read-only trigger records raise `FinalException`.** Changing a field of
+  a `Trigger.new` record in an after trigger, or of a `Trigger.old` record
+  in any trigger, with an assignment or `put()`, raises
+  `System.FinalException: Record is read-only`, as in sfapex. Assigning to a
+  field of `Trigger.old[i]` with `=`, a compound assignment, `++` or `--`
+  fails to compile with "Expression cannot be assigned".
+- **Insert and upsert refuse a list holding the same record twice.** As in
+  sfapex, insert, upsert, `Database.insert` and `Database.upsert` raise
+  `System.ListException`: "Before Insert or Upsert list must not have two
+  identically equal elements", before any row is saved.
+- **Lead inserts require `Company`.** An insert of a Lead without
+  `Company` fails with `REQUIRED_FIELD_MISSING`, "Required fields are
+  missing: [Company]", unless the org has person accounts.
+- **Set and Map fixes.** `Set.addAll` returns true when the set changed and
+  false when it did not; it returned an unrelated value. A Set no longer
+  finds a record whose fields changed after it was added: as in sfapex,
+  `contains()`, `add()` and `remove()` look the record up by the field
+  values it had when it was added, as a Map does for its keys.
+  `new Map<Id, SObject>(records)` raises `System.ListException: Row with
+  null Id at index: <n>` for a record without an Id, instead of leaving the
+  record out.
+- **Bare field names resolve through superclasses and enclosing classes as
+  in sfapex.** A subclass reading a private field of its superclass by its
+  bare name fails to compile with "Variable is not visible: Base.name", as a
+  read through `this` already did. A nested class whose superclass has a
+  private field, and whose enclosing class declares a field of the same name,
+  reads the enclosing class's field by the bare name; it failed to compile
+  with "Variable is not visible".
+- **An inline query locator's access failure is reported as `tmpVar1`.**
+  When `Database.getQueryLocator` runs an inline query with a bind in user
+  mode (`WITH USER_MODE`, `AccessLevel.USER_MODE`, or no access mode from
+  API 67.0) and the running user cannot read the query's object or one of
+  its fields, the error is "Variable does not exist: tmpVar1", as in sfapex,
+  including in a batch's `start()`. aer reported the object or field.
+- **Debugger fixes.** Step In and Step Over, and the stop on entry, stop
+  once on a line with a breakpoint; they stopped twice. A breakpoint in a
+  loop body that is a single statement, or in a loop written on one line,
+  stops on every iteration rather than only the first. With the Uncaught
+  Exceptions breakpoint set, the debugger stops on an exception that ends a
+  Queueable, a future or scheduled job, or a batch scope run after an
+  anonymous block, and for a Queueable it stops before the Finalizer runs.
+
 ## v1.6.50 — 2026-12-28
 
 - **`JSON.deserializeUntyped` and `JSONParser` raise `JSONException` for
