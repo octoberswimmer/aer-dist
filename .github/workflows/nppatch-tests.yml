@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 env:
-  AER_VERSION: v1.6.50
+  AER_VERSION: v1.6.51
 
 jobs:
   nppatch:
