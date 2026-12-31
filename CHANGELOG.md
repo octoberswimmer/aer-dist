@@ -1190,6 +1190,16 @@
   variable, such as `prices.size()`, no longer builds the schema of every
   feature first.
 
+## v1.6.53 — 2026-12-31
+
+- **Flows that read person contact fields enable Person Accounts.** A
+  record-triggered flow on Account that read a person contact field
+  (`$Record.Sex__pc`) in a formula failed at startup with "Field Sex__pc
+  does not exist" unless Apex code also used Person Accounts. A flow that
+  reads a person account field or relationship (`__pc`, `__pr`,
+  `PersonEmail`, `PersonContact`) now enables Person Accounts, in
+  `aer test` and `aer server`.
+
 ## v1.6.52 — 2026-12-30
 
 - **A record inserted from `clone()` stays a clone until its transaction
