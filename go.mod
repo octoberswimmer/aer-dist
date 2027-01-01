@@ -2,7 +2,7 @@ module aer
 
 go 1.27.4
 
-require github.com/octoberswimmer/aer v1.6.53
+require github.com/octoberswimmer/aer v1.6.54
 
 require (
 	bitbucket.org/creachadair/stringset v0.0.11 // indirect
@@ -62,7 +62,7 @@ require (
 	github.com/octoberswimmer/digger v0.39.0 // indirect
 	github.com/octoberswimmer/libc v1.67.7-octoberswimmer.10 // indirect
 	github.com/octoberswimmer/memory v1.11.0-octoberswimmer.15 // indirect
-	github.com/octoberswimmer/regexp2 v1.11.5-octoberswimmer.4 // indirect
+	github.com/octoberswimmer/regexp2 v1.11.5-octoberswimmer.5 // indirect
 	github.com/octoberswimmer/sformula v0.23.1 // indirect
 	github.com/octoberswimmer/skyfire v0.7.0 // indirect
 	github.com/octoberswimmer/sqlite v1.46.1-octoberswimmer.17 // indirect
