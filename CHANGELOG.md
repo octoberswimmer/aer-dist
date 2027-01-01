@@ -1190,6 +1190,52 @@
   variable, such as `prices.size()`, no longer builds the schema of every
   feature first.
 
+## v1.6.54 — 2027-01-01
+
+- **`hashCode()` returns sfapex's values.** `hashCode()` of a List, Set
+  or Map, of a record, of an enum value and of field and object tokens
+  returned values that differed from sfapex's, and so did the hash codes
+  of collections holding Decimal, Id, Long or Double values. They are now
+  computed as sfapex computes them, and `Time.hashCode()` is available.
+- **`(?i)` in a regex folds only ASCII letters.** As in Java, a
+  case-insensitive pattern matches other letters in either case only with
+  the `(?u)` or `(?U)` flag, so `(?i)div` no longer matches `dİv` and
+  `String.replaceAll` no longer replaces text that sfapex leaves alone.
+  `\w` and `\d` match only ASCII characters, so
+  `'aé'.replaceAll('\\w', 'x')` returns `xé`. Formula `REGEX()` follows the
+  same rules.
+- **`BatchApexErrorEvent.JobScope` lists the chunk's record Ids.** When a
+  batch chunk of records failed in `execute()`, the event's `JobScope` held
+  the scope list's string form (`(Account:{Id=001...})`). As in sfpaex,
+  it now holds the records' Ids separated by commas, so a trigger that
+  splits `JobScope` on commas and casts each item to an Id works.
+- **A file published to a record that files cannot be linked to fails on
+  `FirstPublishLocationId`.** Inserting a ContentVersion whose
+  `FirstPublishLocationId` is a record such as a Pricebook2 stored the
+  version and then failed with an error on `LinkedEntityId`. As in
+  sfapex, the insert now fails with `FIELD_INTEGRITY_EXCEPTION` on
+  `FirstPublishLocationId` and stores nothing, so code that retries without
+  a publish location when the error is on that field saves the file.
+- **`Id.getSObjectType()` fails for a key prefix no object has.** An Id such
+  as `a0Z000000000000AAA` whose prefix belongs to no custom object resolved
+  to a standard object, or to `CustomObject__c` or `CustomMetadata`. It now
+  raises `Cannot locate Apex Type for ID`, as in sfapex.
+- **Assigning `RestRequest.headers`, `RestRequest.params` or
+  `RestResponse.headers` fails to compile.** As in sfapex, an assignment to
+  `RestRequest.headers` or `params` fails with "Final members can only be
+  assigned in their declaration, init blocks, or constructors", and one to
+  `RestResponse.headers` with "Variable is not visible".
+- **A method call on `true` or `false` fails to compile.** A call such as
+  `true.hashCode()` compiled, and `aer exec` crashed when it ran it. As in
+  sfapex, it now fails with "Variable does not exist: true".
+- **`Metadata.CustomMetadataValue.field` keeps the name assigned to it.** In
+  a namespaced org, a custom field name assigned without the namespace was
+  read back with the namespace added. It now reads back as written, as in
+  Salesforce.
+- **String methods and method calls are faster.** `charAt()`,
+  `substring()` and `length()` on long strings, calls to methods of classes
+  with large hierarchies, and the start of each test method take less time.
+
 ## v1.6.53 — 2026-12-31
 
 - **Flows that read person contact fields enable Person Accounts.** A
